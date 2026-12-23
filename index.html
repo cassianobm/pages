@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Resgate do Dragão-Noel — Cartão de Natal D&amp;D</title>
+  <meta name="description" content="Um cartão de Natal interativo de D&D! Comande os 8 aventureiros, role o d20 e liberte o Dragão-Noel do Papai-Noel Malvado." />
+  <meta property="og:title" content="🐉 Resgate do Dragão-Noel — Cartão de Natal D&amp;D" />
+  <meta property="og:description" content="Você recebeu um Cartão de Natal interativo! Role o d20, quebre as 3 correntes e salve o Natal." />
+  <meta property="og:image" content="assets/cenario.jpg" />
+  <meta property="og:type" content="website" />
+  <meta name="theme-color" content="#060a12" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Hidden preload for portraits sprite sheet (also inlined by build_single.py) -->
+    <img id="portraits-src" src="assets/portraits.jpg" alt="" hidden />
+
+    <!-- Ambient blurred backdrop for wide screens / side margins -->
+    <div id="ambient-bg" class="ambient-bg" aria-hidden="true"></div>
+
+    <!-- FULL-BLEED STAGE CONTAINER -->
+    <main id="stage" class="stage">
+      <div id="stage-frame" class="stage-frame">
+        <!-- Exact 9:16 artwork container so all hero/enemy coordinates align 100% on any screen -->
+        <div id="scene-world" class="scene-world" data-chains-broken="0">
+          <img id="scene-img" class="scene-img" src="assets/cenario.jpg" alt="Salão sombrio com o Dragão-Noel acorrentado e o Papai-Noel Malvado" />
+
+          <!-- Living 2.5D Ambient Glows (Lanterns & Bonfires) -->
+          <div class="ambient-lights" aria-hidden="true">
+            <span class="lantern-glow lantern-red" style="left:11%;top:22%"></span>
+            <span class="lantern-glow lantern-green" style="left:91%;top:23%"></span>
+            <span class="bonfire-glow" style="left:18%;top:38%"></span>
+            <span class="bonfire-glow bonfire-r" style="left:96%;top:57%"></span>
+          </div>
+
+          <!-- Reactive 2.5D Dragão-Noel Layer (breathes, roars on chain break, soars on finale) -->
+          <div id="dragon-layer" class="dragon-layer" aria-hidden="true"></div>
+
+          <!-- Reactive 2.5D Evil Santa Layer (breathes, recoils/flashes on hit, lunges on attack) -->
+          <div id="boss-layer" class="boss-layer" aria-hidden="true"></div>
+
+          <!-- Active Adventurer 2.5D Lunge Layer (leaps forward on the exact attacking hero) -->
+          <div id="hero-lunge-layer" class="hero-lunge-layer" aria-hidden="true"></div>
+
+          <!-- Defeated minion shadow overlays -->
+          <div id="minion-duendes-down" class="minion-down hidden" style="left:27%;top:59%;" aria-hidden="true"></div>
+          <div id="minion-renas-down" class="minion-down hidden" style="left:79%;top:56%;" aria-hidden="true"></div>
+
+          <!-- Dragon liberation aura (intensifies as chains break!) -->
+          <div class="dragon-aura" aria-hidden="true"></div>
+
+          <!-- Glowing festive lights overlay on dragon chains (reacts as each chain breaks!) -->
+          <div class="fairy-lights" aria-hidden="true">
+            <span class="fl fl-r fl-c1" style="left:41%;top:22%"></span>
+            <span class="fl fl-g fl-c1" style="left:46%;top:25%"></span>
+            <span class="fl fl-y fl-c2" style="left:52%;top:23%"></span>
+            <span class="fl fl-b fl-c2" style="left:57%;top:27%"></span>
+            <span class="fl fl-r fl-c3" style="left:49%;top:31%"></span>
+            <span class="fl fl-g fl-c3" style="left:55%;top:33%"></span>
+          </div>
+
+          <!-- Interactive Enemy Target Hotspots -->
+          <button class="hotspot" id="hs-correntes" data-target="correntes" style="left:50%;top:27%;" aria-label="Focar Correntes">
+            <span class="hs-pill">⛓️ <strong id="hs-correntes-val">3</strong></span>
+          </button>
+
+          <button class="hotspot" id="hs-santa" data-target="santa" style="left:50%;top:48%;" aria-label="Focar Papai-Noel">
+            <span class="hs-pill">🎅 Chefe</span>
+          </button>
+
+          <button class="hotspot" id="hs-duendes" data-target="duendes" style="left:25%;top:58%;" aria-label="Focar Duendes">
+            <span class="hs-pill">👺 <strong id="hs-duendes-hp">55</strong></span>
+          </button>
+
+          <button class="hotspot" id="hs-renas" data-target="renas" style="left:77%;top:55%;" aria-label="Focar Renas">
+            <span class="hs-pill">🦌 <strong id="hs-renas-hp">65</strong></span>
+          </button>
+
+          <!-- Hero Spotlights & Selection Auras directly on the 8 adventurers in the artwork -->
+          <div id="hero-markers" class="hero-markers" aria-hidden="true"></div>
+
+          <!-- Canvas 2D VFX Layer (Snow, Projectiles, Slashes, Explosions) -->
+          <canvas id="fx-canvas" class="fx-canvas"></canvas>
+
+          <!-- Floating Damage & Crits Layer -->
+          <div id="float-layer" class="float-layer"></div>
+        </div>
+
+        <div class="scene-vignette"></div>
+        <div id="frost-overlay" class="frost-overlay" aria-hidden="true"></div>
+        <div id="crit-flash" class="crit-flash" aria-hidden="true"></div>
+
+        <!-- CRITICAL 20 ANIME/RPG DIAGONAL CUT-IN -->
+        <div id="crit-cutin" class="crit-cutin hidden" aria-hidden="true">
+          <div class="cutin-band">
+            <div id="cutin-portrait" class="cutin-portrait"></div>
+            <div class="cutin-text">
+              <span class="cutin-tag">🎲 CRÍTICO NATURAL 20!</span>
+              <strong id="cutin-hero">Paladino</strong>
+              <span id="cutin-skill">Golpe Divino</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- COMPACT TRANSLUCENT TOP HUD -->
+        <header class="top-hud">
+          <div class="boss-row">
+            <div class="boss-title-wrap">
+              <h1 class="boss-title">PAPAI-NOEL MALVADO</h1>
+              <span id="boss-ice-badge" class="mini-badge ice hidden">❄️ Gelo</span>
+            </div>
+            <div class="top-actions">
+              <button id="btn-mute" class="icon-btn" title="Alternar som" aria-label="Alternar som">🔊</button>
+              <button id="btn-open-config" class="icon-btn" title="Personalizar grupo e cartão" aria-label="Personalizar grupo">⚙️</button>
+            </div>
+          </div>
+
+          <div class="bar-track boss-bar">
+            <div id="boss-hp-fill" class="bar-fill boss-fill" style="width: 100%"></div>
+            <span id="boss-hp-text" class="bar-label">260 / 260 HP</span>
+          </div>
+
+          <div class="top-subrow">
+            <div class="chains-compact" title="Correntes do Dragão-Noel">
+              <span class="chains-ico">⛓️</span>
+              <div id="chain-pips" class="chain-pips">
+                <div class="chain-pip intact" data-chain="0"></div>
+                <div class="chain-pip intact" data-chain="1"></div>
+                <div class="chain-pip intact" data-chain="2"></div>
+              </div>
+              <span id="chain-hp-text" class="chain-hp-text">45/45</span>
+            </div>
+
+            <button id="telegraph-pill" class="telegraph-pill" title="Toque para ver detalhes do próximo golpe">
+              <span class="tg-dot">⚠️</span>
+              <span id="telegraph-short">Martelada Glacial</span>
+            </button>
+          </div>
+
+          <div id="telegraph-detail" class="telegraph-detail hidden"></div>
+        </header>
+
+        <!-- Ultimate Button when all 3 chains break -->
+        <button id="btn-unleash-dragon" class="unleash-btn hidden">
+          🔥 SOLTAR O DRAGÃO-NOEL! 🔥
+        </button>
+
+        <!-- COMPACT TRANSLUCENT BOTTOM HUD (collapses during action!) -->
+        <footer id="bottom-hud" class="bottom-hud">
+          <div class="party-strip">
+            <div class="party-hp-wrap">
+              <span class="party-ico">❤️</span>
+              <div class="bar-track party-bar">
+                <div id="party-hp-fill" class="bar-fill party-fill" style="width: 100%"></div>
+                <span id="party-hp-text" class="bar-label">120 / 120</span>
+              </div>
+              <span id="party-shield-badge" class="mini-badge shield hidden">🛡️0</span>
+              <span id="party-frozen-badge" class="mini-badge frozen hidden">❄️</span>
+            </div>
+
+            <div class="strip-right">
+              <span id="round-label" class="mini-pill">R1</span>
+              <button id="btn-target-auto" class="mini-pill target-btn" title="Toque no inimigo na cena para focar, ou aqui para Automático">
+                🎯 <strong id="target-label">Auto</strong>
+              </button>
+            </div>
+          </div>
+
+          <!-- CINEMATIC SUBTITLE BAR (tap to PAUSE / tap again to continue!) -->
+          <div id="action-banner" class="action-banner hidden">
+            <div id="speech-portrait" class="speech-portrait"></div>
+            <div class="action-text-wrap">
+              <div id="speech-line" class="speech-line">
+                <strong id="speech-speaker">Paladino</strong>: <span id="speech-text">Pela luz do Solstício!</span>
+              </div>
+              <div class="action-meta-row">
+                <span id="action-summary" class="action-summary">Rolando d20...</span>
+                <span id="pause-hint" class="pause-hint">toque p/ pausar</span>
+              </div>
+            </div>
+            <div id="d20-live" class="d20-widget d20-live">
+              <svg viewBox="0 0 100 100" class="d20-svg">
+                <polygon points="50,4 93,27 93,73 50,96 7,73 7,27" class="d20-outer" />
+                <polygon points="50,15 82,34 69,76 31,76 18,34" class="d20-inner" />
+                <line x1="50" y1="4" x2="50" y2="15" class="d20-line" />
+                <line x1="93" y1="27" x2="82" y2="34" class="d20-line" />
+                <line x1="7" y1="27" x2="18" y2="34" class="d20-line" />
+                <line x1="93" y1="73" x2="69" y2="76" class="d20-line" />
+                <line x1="7" y1="73" x2="31" y2="76" class="d20-line" />
+                <line x1="50" y1="96" x2="31" y2="76" class="d20-line" />
+                <line x1="50" y1="96" x2="69" y2="76" class="d20-line" />
+              </svg>
+              <span id="d20-number" class="d20-number">20</span>
+            </div>
+            <div class="action-timer-track">
+              <div id="action-timer-fill" class="action-timer-fill"></div>
+            </div>
+          </div>
+
+          <!-- SELECTION TRAY (collapses smoothly during combat execution) -->
+          <div id="selection-tray" class="selection-tray">
+            <div id="combat-log" class="combat-log">Escolha 3 heróis • segure num herói para ver a ficha!</div>
+            <div id="heroes-grid" class="heroes-grid"></div>
+            <div class="execute-row">
+              <button id="btn-execute" class="execute-btn" disabled>
+                <span class="exec-die">🎲</span>
+                <span class="exec-main">ROLAR d20 &amp; AGIR</span>
+                <span id="exec-sub" class="exec-count">0/3</span>
+              </button>
+            </div>
+          </div>
+        </footer>
+      </div>
+    </main>
+
+    <!-- CHRISTMAS ENVELOPE COVER OVERLAY -->
+    <div id="overlay-envelope" class="overlay">
+      <div id="envelope-card" class="envelope-card">
+        <div class="envelope-flap"></div>
+        <div class="envelope-body">
+          <span class="eyebrow">❄️ CONVITE DE NATAL • D&amp;D ❄️</span>
+          <h2 class="env-title">Você recebeu um<br />Cartão de Natal!</h2>
+          <p id="env-from" class="env-from">Com carinho, Cassiano</p>
+          <button id="btn-open-envelope" class="wax-seal-btn">
+            <span class="wax-icon">🐉</span>
+            <span class="wax-label">ABRIR CARTÃO</span>
+          </button>
+          <button id="btn-env-config" class="env-config-link">⚙️ Personalizar nomes e mensagem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- START OVERLAY -->
+    <div id="overlay-start" class="overlay hidden">
+      <div class="modal-card intro-card">
+        <span class="eyebrow">CARTÃO DE NATAL INTERATIVO • D&amp;D</span>
+        <h2 class="modal-title">Resgate do Dragão-Noel</h2>
+        <p class="modal-desc">
+          O <strong>Papai-Noel Malvado</strong> acorrentou o Dragão-Noel!
+          Escolha <strong>3 dos 8 aventureiros</strong> por rodada, role o <strong>d20</strong> e quebre as <strong>3 correntes</strong> (ou derrote o chefe) para salvar o Natal.
+        </p>
+        <p class="modal-tip">💡 Dica: segure o dedo sobre qualquer aventureiro para abrir sua carta de personagem!</p>
+        <div class="modal-buttons">
+          <button id="btn-start-game" class="btn-primary">⚔️ Iniciar Batalha</button>
+          <button id="btn-start-config" class="btn-secondary">⚙️ Personalizar Grupo</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLLECTIBLE HERO CARD MODAL (opened via Long-Press) -->
+    <div id="overlay-hero-card" class="overlay hidden">
+      <div id="hero-card-modal" class="hero-dossier-card">
+        <button id="btn-close-hero-card" class="dossier-close" aria-label="Fechar carta">✕</button>
+        <div class="dossier-art-wrap">
+          <div id="dossier-portrait" class="dossier-portrait"></div>
+          <canvas id="dossier-fx" class="dossier-fx"></canvas>
+          <span id="dossier-bonus" class="dossier-bonus">+5 d20</span>
+        </div>
+        <div class="dossier-body">
+          <span id="dossier-class" class="dossier-class">PALADINO</span>
+          <h3 id="dossier-name" class="dossier-name">Paladino</h3>
+          <p id="dossier-bio" class="dossier-bio"></p>
+          <div class="dossier-skill-box">
+            <strong id="dossier-skill-name">Golpe Divino</strong>
+            <span id="dossier-skill-desc"></span>
+          </div>
+          <div class="dossier-actions">
+            <button id="btn-test-skill" class="btn-small">✨ Ver Efeito do Golpe</button>
+            <button id="btn-dossier-ok" class="btn-primary">Fechar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY CHRISTMAS CARD OVERLAY -->
+    <div id="overlay-victory" class="overlay hidden">
+      <div class="modal-card victory-card">
+        <span class="eyebrow">🐉 O DRAGÃO-NOEL ESTÁ LIVRE! 🎄</span>
+        <h2 id="card-title" class="modal-title gold">Feliz Natal, Aventureiros!</h2>
+        <p id="card-message" class="modal-desc card-body-text"></p>
+        <div id="card-stats" class="card-stats"></div>
+        <div id="card-heroes-list" class="card-heroes-list"></div>
+        <p id="card-signature" class="card-signature"></p>
+        <div class="modal-buttons">
+          <button id="btn-save-card-img" class="btn-primary">📸 Salvar Lembrança</button>
+          <button id="btn-play-again" class="btn-secondary">🔄 Jogar Novamente</button>
+          <button id="btn-victory-config" class="btn-small">⚙️ Personalizar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DEFEAT OVERLAY -->
+    <div id="overlay-defeat" class="overlay hidden">
+      <div class="modal-card defeat-card">
+        <span class="eyebrow">❄️ O SALÃO CONGELOU...</span>
+        <h2 class="modal-title">O Papai-Noel Malvado resistiu!</h2>
+        <p class="modal-desc">
+          Dica: use o <strong>Clérigo</strong> para curar/descongelar, o <strong>Ladino</strong> nas correntes e o <strong>Paladino</strong> ou <strong>Anão</strong> para segurar golpes pesados!
+        </p>
+        <div class="modal-buttons">
+          <button id="btn-retry" class="btn-primary">⚔️ Tentar Novamente</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONFIG / PERSONALIZATION MODAL -->
+    <div id="overlay-config" class="overlay hidden">
+      <div class="modal-card config-card">
+        <div class="config-header">
+          <h2 class="modal-title">Personalizar Grupo &amp; Cartão</h2>
+          <button id="btn-close-config" class="icon-btn" aria-label="Fechar">✕</button>
+        </div>
+
+        <div class="config-scroll">
+          <section class="config-section">
+            <h3>Cartão de Natal (Tela de Vitória)</h3>
+            <label class="field">
+              <span>Título do Cartão</span>
+              <input id="cfg-titulo" type="text" />
+            </label>
+            <label class="field">
+              <span>Mensagem Final</span>
+              <textarea id="cfg-mensagem" rows="3"></textarea>
+            </label>
+            <label class="field">
+              <span>Assinatura</span>
+              <input id="cfg-assinatura" type="text" />
+            </label>
+          </section>
+
+          <section class="config-section">
+            <h3>Os 8 Aventureiros (Nomes, Personalidade e Falas)</h3>
+            <div id="cfg-heroes-container" class="cfg-heroes-container"></div>
+          </section>
+        </div>
+
+        <div class="config-footer">
+          <div class="config-io">
+            <button id="btn-export-json" class="btn-small">⬇️ Exportar JSON</button>
+            <label class="btn-small file-btn">
+              ⬆️ Importar JSON
+              <input id="input-import-json" type="file" accept="application/json,.json" hidden />
+            </label>
+            <button id="btn-copy-share" class="btn-small">🔗 Copiar Link</button>
+            <button id="btn-reset-config" class="btn-small danger">↺ Padrão</button>
+          </div>
+          <button id="btn-save-config" class="btn-primary">💾 Salvar Alterações</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/combat.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
