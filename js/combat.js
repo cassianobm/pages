@@ -139,6 +139,25 @@
     return { brokeChain: false };
   }
 
+  // Each speaker and situation has a separate draw pile across rounds.
+  const speechPiles = new Map();
+  function pickSpeech(speaker, key) {
+    const id = speaker.id + "." + key;
+    const lines = Array.isArray(speaker[key]) ? speaker[key] : [speaker[key]];
+    let pile = speechPiles.get(id);
+    if (!pile || pile.lines !== lines || !pile.remaining.length) {
+      pile = { lines, remaining: [...new Set(lines)], last: pile?.last };
+      speechPiles.set(id, pile);
+    }
+    const choices = pile.remaining.length > 1
+      ? pile.remaining.filter(line => line !== pile.last)
+      : pile.remaining;
+    const line = choices[Math.floor(Math.random() * choices.length)];
+    pile.remaining.splice(pile.remaining.indexOf(line), 1);
+    pile.last = line;
+    return line;
+  }
+
   function executeHeroAction(state, hero) {
     const roll = Math.floor(Math.random() * 20) + 1;
     const isCrit = roll === 20 || (hero.id === "ladino" && roll >= 19);
@@ -153,7 +172,7 @@
     let damage = 0;
     let heal = 0;
     let summary = "";
-    let speech = isCrit ? hero.falaCritico : isFumble ? hero.falaFalha : hero.falaAtaque;
+    const speech = pickSpeech(hero, isCrit ? "falaCritico" : isFumble ? "falaFalha" : "falaAtaque");
     let chainEvent = null;
 
     if (hero.id === "clerigo") {
@@ -375,8 +394,10 @@
   }
 
   window.DragaoCombat = {
+    enemyAttacks: TELEGRAPHS.map(({id, titulo}) => ({id, titulo})),
     createInitialState,
     toggleHero,
+    pickSpeech,
     executeHeroAction,
     executeEnemyTurn,
     unleashDragon,

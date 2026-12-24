@@ -1598,3 +1598,107 @@ html, body {
   border-color: rgba(248, 113, 113, 0.45);
   color: #fecaca;
 }
+
+/* Panoramic critical strikes */
+.crit-cutin.cinematic {
+  background: rgba(3, 6, 14, .74);
+  animation: dimScene 1.15s both;
+}
+.cinematic .cutin-band {
+  position: relative;
+  flex: 0 0 108%;
+  aspect-ratio: 3.08;
+  overflow: hidden;
+  background: #070910;
+  padding: 0;
+  border-color: var(--accent);
+  box-shadow: 0 0 26px var(--accent);
+  animation: revealStrike 1.15s both;
+}
+.cinematic .cutin-portrait {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  background-size: 100% 300%;
+  animation: closeup 1.15s ease-out both;
+}
+.cinematic .cutin-text {
+  position: absolute;
+  inset: 0;
+  justify-content: flex-end;
+  align-items: flex-end;
+  background: linear-gradient(165deg, transparent 42%, #03040ae8 84%);
+  padding: 0 9% 3%;
+  text-shadow: 0 1px 4px #000;
+}
+.cinematic .cutin-tag { color: var(--accent); font-size: .65rem; }
+.cinematic .cutin-text strong { font-size: clamp(1rem,4.6vw,1.45rem); line-height: 1.1; }
+@keyframes dimScene {
+  0%,100% { opacity: 0; }
+  12%,85% { opacity: 1; }
+}
+@keyframes revealStrike {
+  0%,100% { transform: rotate(-6deg) scaleY(0); }
+  16%,86% { transform: rotate(-6deg) scaleY(1); }
+}
+@keyframes closeup {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.21); }
+}
+[data-preview] .top-hud, [data-preview] .hotspot, [data-preview] #overlay-envelope { display:none; }
+.preview-title {
+  position:absolute;
+  top:max(14px,env(safe-area-inset-top));
+  z-index:12;
+  padding:7px 16px;
+  border-radius:20px;
+  color:#ffe1a1;
+  background:#080d18da;
+  border:1px solid #ad874c;
+  font:bold 15px Georgia,serif;
+}
+.preview-tabs, .preview-choices {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:5px;
+}
+.preview-tabs { grid-template-columns:repeat(5,minmax(0,1fr)); }
+.preview-title { max-width:94%; text-align:center; overflow-wrap:anywhere; }
+.fumble-scene .hotspot, .dragon-scene .hotspot, .dragon-scene .hero-marker { visibility:hidden; }
+.preview-choices.enemies { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.attack-preview .enemies button {
+  white-space:normal;
+  min-height:36px;
+  line-height:1.15;
+  padding:3px 5px;
+}
+.attack-preview {
+  display:grid;
+  align-items: center;
+  gap:5px;
+  text-align:center;
+  background:#0b101aed;
+  border:1px solid #ad874c;
+  border-radius:14px;
+  padding:8px;
+}
+.attack-preview button {
+  font: bold clamp(11px,3vw,14px) system-ui;
+  padding:9px 0;
+  color:#fff;
+  background:#151d29;
+  border-radius:7px;
+  border:1px solid var(--accent);
+  cursor:pointer;
+}
+.attack-preview .preview-mode { --accent:#e6bb61; color:#ffe1a1; }
+.attack-preview .preview-mode[aria-pressed="true"] { color:#101520; background:#ffe1a1; }
+.attack-preview button { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-height:700px) {
+  .attack-preview { gap:3px; padding:4px; }
+  .attack-preview button { padding:6px 0; }
+}
+.attack-preview button.playing { background:var(--accent); color:#101520; }

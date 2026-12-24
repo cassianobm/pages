@@ -21,6 +21,11 @@
 <body>
   <div id="app" class="app">
     <!-- Hidden preload for portraits sprite sheet (also inlined by build_single.py) -->
+    <img id="fumbles-src" src="assets/falhas.jpg" alt="" hidden />
+    <img id="dragon-src" src="assets/dragao.jpg" alt="" hidden />
+    <img id="enemy-src" src="assets/inimigos.png" alt="" hidden />
+    <img id="crit-group-src" src="assets/criticos-grupo.jpg" alt="" hidden />
+    <img id="crit-src" src="assets/criticos.jpg" alt="" hidden />
     <img id="portraits-src" src="assets/portraits.jpg" alt="" hidden />
 
     <!-- Ambient blurred backdrop for wide screens / side margins -->
@@ -358,8 +363,11 @@
     </div>
   </div>
 
+  <script src="data/falas-natal.js"></script>
   <script src="js/config.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/dragon.js"></script>
+  <script src="js/fumbles.js"></script>
   <script src="js/fx.js"></script>
   <script src="js/combat.js"></script>
   <script src="js/main.js"></script>

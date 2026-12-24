@@ -182,7 +182,7 @@
   function setActionBanner(speakerId, speakerName, quote, summary) {
     applySpeakerPortrait(speakerId);
     $("speech-speaker").textContent = speakerName;
-    $("speech-text").textContent = `“${quote}”`;
+    $("speech-text").textContent = quote ? `“${quote}”` : "🎲";
     $("action-summary").textContent = summary;
   }
 
@@ -244,16 +244,203 @@
     setTimeout(() => frame.classList.remove("crit-zoom"), 620);
   }
 
-  async function playCritCutIn(hero) {
+  const signatures = {
+    paladino: { group: true, row: "0%", color: "#ffe17a", sound: "slash" },
+    ladino: { group: true, row: "25%", color: "#cf99ff", sound: "slash" },
+    mago: { group: true, row: "50%", color: "#77d7ff", sound: "lightning" },
+    anao: { group: true, row: "75%", color: "#eba16d", sound: "slash" },
+    clerigo: { group: true, row: "100%", color: "#9fffcf", sound: "heal" },
+    barbaro: { row: "0%", color: "#ff6846", sound: "slash" },
+    arqueira: { row: "50%", color: "#80ffc5", sound: "arrow" },
+    tiefling: { row: "100%", color: "#ffac42", sound: "fire" }
+  };
+
+  function lightningTargets() {
+    const points = [];
+    if (state.duendesHp > 0) points.push(TARGET_COORDS.duendes);
+    if (state.renasHp > 0) points.push([0.915, 0.565]);
+    points.push(TARGET_COORDS.santa);
+    return points;
+  }
+
+  async function playSignature(hero, target, crit, impact, roll = 20, enemies = lightningTargets()) {
+    if (crit) await playCritCutIn(hero, roll);
+    const spec = signatures[hero.id];
+    // Aim at the reindeer itself, to the right of the HP badge.
+    const point = hero.id === "mago" ? TARGET_COORDS.santa :
+      target === "renas" ? [0.915, 0.565] : TARGET_COORDS[target];
+    const targets = hero.id === "clerigo" ? Object.values(HERO_COORDS) : enemies;
+    triggerHeroLunge(hero);
+    await new Promise(resolve => {
+      window.DragaoFX.signatureAttack(hero.id, HERO_COORDS[hero.id], point, crit, () => {
+        window.DragaoAudio.hit(hero.id === "ladino" && target === "correntes" ? "chain" : spec.sound);
+        if (crit) flashCrit();
+        if (hero.id !== "clerigo" && (hero.id !== "arqueira" || crit)) shakeStage();
+        if (target === "santa" || hero.id === "mago") triggerBossHit();
+        impact(...point);
+        resolve();
+      }, targets);
+    });
+  }
+
+  async function playEnemyAttack(id) {
+    const missing = (id === "renas" && !state.renasHp) || (id === "duendes" && !state.duendesHp);
+    const interrupted = id === "renas" && state.renasStunned;
+    triggerBossLunge();
+    if (missing) {
+      // The boss improvises if the summoned minions have already fallen.
+      await sleep(270);
+      window.DragaoFX.burst("slash", .5, .77);
+    } else {
+      await new Promise(resolve => window.DragaoFX.enemyAttack(id, interrupted, resolve));
+    }
+    if (interrupted) {
+      window.DragaoAudio.hit("arrow");
+    } else {
+      window.DragaoAudio.bossHit();
+      shakeStage();
+    }
+  }
+
+  let dragonReady = false;
+  async function playDragon(id, preview = false) {
+    const final = id === 4;
+    const frame = $("stage-frame");
+    const world = $("scene-world");
+    const layer = $("dragon-layer");
+    const progress = count => {
+      world.dataset.chainsBroken = String(count);
+      layer.classList.toggle("dragon-free", count === 3);
+    };
+    frame.classList.add("dragon-scene");
+    progress(id - 1);
+    if (final) window.DragaoAudio.dragonRoar();
+    try {
+      await window.DragonScenes.play(id, () => {
+        progress(id);
+        window.DragaoAudio.hit("chain");
+        triggerDragonRoar();
+        shakeStage();
+        if (!preview) showFloat(id + "ª CORRENTE QUEBRADA!", .5, .24, "crit");
+      }, () => {
+        shakeStage();
+        if (final) {
+          frame.classList.add("festive");
+          window.DragaoFX.setFestive(true);
+          window.DragaoAudio.hit("fire");
+        } else {
+          window.DragaoAudio.dragonRoar();
+        }
+      });
+    } finally {
+      frame.classList.remove("dragon-scene");
+      if (preview) {
+        progress(0);
+        frame.classList.remove("festive");
+        window.DragaoFX.setFestive(false);
+      }
+    }
+  }
+
+  async function playFumble(hero, recovered = 0) {
+    const frame = $("stage-frame");
+    frame.classList.add("fumble-scene");
+    try {
+      await window.FumbleScenes.play(hero.id, HERO_COORDS[hero.id], () => {
+        window.DragaoAudio.fumble();
+        if (recovered > 0) showFloat("+" + recovered + " HP", .5, .73, "heal");
+      });
+    } finally {
+      frame.classList.remove("fumble-scene");
+    }
+  }
+
+  function holidayQuote(speaker, actionId) {
+    return window.DragaoCombat.pickSpeech(window.FalasNatal[speaker], actionId);
+  }
+
+  function setupPreview() {
+    $("overlay-envelope").classList.add("hidden");
+    state.fase = "executando";
+    render();
+    const panel = document.createElement("div");
+    panel.className = "attack-preview";
+    $("bottom-hud").replaceChildren(panel);
+    const title = document.createElement("strong");
+    title.className = "preview-title";
+    title.setAttribute("aria-live","polite");
+    $("stage-frame").appendChild(title);
+    const tabs = document.createElement("div");
+    tabs.className = "preview-tabs";
+    const choices = document.createElement("div");
+    choices.className = "preview-choices";
+    panel.append(tabs, choices);
+
+    function chooseMode(mode) {
+      const failure = mode === 2;
+      const enemies = mode === 3;
+      const dragon = mode === 4;
+      title.textContent = failure ? "Falhas críticas" : dragon ? "Dragão-Noel" : enemies ? "Papai-Noel Malvado" : "Prévia dos golpes";
+      modes.forEach((b,i) => b.setAttribute("aria-pressed", i === mode));
+      choices.classList.toggle("enemies",enemies || dragon);
+      choices.replaceChildren();
+      const roster = dragon ? window.DragonScenes.scenes : enemies ? window.DragaoCombat.enemyAttacks : config.herois;
+      for (const entry of roster) {
+        const button = document.createElement("button");
+        button.style.setProperty("--accent", dragon ? entry.color : enemies ? "#ff947e" : signatures[entry.id].color);
+        button.textContent = dragon ? entry.titulo + " · " + entry.name : enemies ? entry.titulo : displayHeroName(entry);
+        button.onclick = async () => {
+          const buttons = panel.querySelectorAll("button");
+          buttons.forEach(b => b.disabled = true);
+          button.classList.add("playing");
+          if (dragon || enemies) {
+            title.textContent = "“" + holidayQuote(dragon ? "dragao" : "santa", entry.id) + "”";
+          } else {
+            const key = failure ? "falaFalha" : mode === 1 ? "falaCritico" : "falaAtaque";
+            title.textContent = "“" + window.DragaoCombat.pickSpeech(entry, key) + "”";
+          }
+          window.DragaoAudio.click();
+          try {
+            if (failure) await playFumble(entry);
+            else if (dragon) await playDragon(entry.id, true);
+            else if (enemies) await playEnemyAttack(entry.id);
+            else await playSignature(entry, entry.alvoPadrao, mode === 1, () => {});
+            if (!dragon && !failure) await sleep(1050);
+          } finally {
+            button.classList.remove("playing");
+            buttons.forEach(b => b.disabled = false);
+          }
+        };
+        choices.appendChild(button);
+      }
+    }
+
+    const modes = ["Normal", "Crítico", "Falhas", "Inimigos", "Dragão"].map((label,i) => {
+      const button = document.createElement("button");
+      button.textContent = label;
+      button.className = "preview-mode";
+      button.onclick = () => chooseMode(i);
+      tabs.appendChild(button);
+      return button;
+    });
+    chooseMode(0);
+  }
+
+  async function playCritCutIn(hero, roll) {
     const el = $("crit-cutin");
     const p = $("cutin-portrait");
-    p.style.backgroundImage = `url("${getPortraitsUrl()}")`;
-    p.style.backgroundPosition = PORTRAIT_POS[hero.id] || "0% 0%";
+    const spec = signatures[hero.id];
+    el.classList.add("cinematic");
+    el.style.setProperty("--accent", spec.color);
+    el.querySelector(".cutin-tag").textContent = "🎲 CRÍTICO NATURAL " + roll + "!";
+    p.style.backgroundImage = 'url("' + $(spec.group ? "crit-group-src" : "crit-src").src + '")';
+    p.style.backgroundSize = spec.group ? "100% 500%" : "100% 300%";
+    p.style.backgroundPosition = "center " + spec.row;
     $("cutin-hero").textContent = hero.nome;
     $("cutin-skill").textContent = hero.habilidade;
     el.classList.remove("hidden");
     window.DragaoAudio.crit();
-    await sleep(560);
+    await sleep(1150);
     el.classList.add("hidden");
   }
 
@@ -298,6 +485,16 @@
       }
       container.appendChild(marker);
     });
+  }
+
+  function renderPartyHealth() {
+    // Party HP & badges
+    const partyPct = Math.max(0, (state.partyHp / state.partyMaxHp) * 100);
+    $("party-hp-fill").style.width = `${partyPct}%`;
+    $("party-hp-text").textContent = `${state.partyHp} / ${state.partyMaxHp}`;
+    $("party-shield-badge").textContent = `🛡️${state.partyShield}`;
+    $("party-shield-badge").classList.toggle("hidden", state.partyShield <= 0);
+    $("party-frozen-badge").classList.toggle("hidden", !state.partyFrozen);
   }
 
   function render() {
@@ -347,13 +544,7 @@
     });
     $("target-label").textContent = TARGET_LABELS[state.alvoFoco] || "Auto";
 
-    // Party HP & badges
-    const partyPct = Math.max(0, (state.partyHp / state.partyMaxHp) * 100);
-    $("party-hp-fill").style.width = `${partyPct}%`;
-    $("party-hp-text").textContent = `${state.partyHp} / ${state.partyMaxHp}`;
-    $("party-shield-badge").textContent = `🛡️${state.partyShield}`;
-    $("party-shield-badge").classList.toggle("hidden", state.partyShield <= 0);
-    $("party-frozen-badge").classList.toggle("hidden", !state.partyFrozen);
+    renderPartyHealth();
     $("round-label").textContent = `R${state.rodada}`;
 
     // Toggle tray collapse + upward scene framing during action + frost vignette when frozen!
@@ -364,7 +555,7 @@
     $("action-banner").classList.toggle("hidden", !isActing);
 
     // Unleash dragon button
-    $("btn-unleash-dragon").classList.toggle("hidden", state.fase !== "pronto_dragao");
+    $("btn-unleash-dragon").classList.toggle("hidden", !dragonReady || state.fase !== "pronto_dragao");
 
     renderHeroMarkers();
 
@@ -459,7 +650,7 @@
     $("dossier-bonus").textContent = `+${hero.bonus || 5} d20`;
     $("dossier-class").textContent = `${HERO_ICONS[hero.id] || "⚔️"} ${hero.classe}`;
     $("dossier-name").textContent = hero.nome;
-    $("dossier-bio").textContent = `“${hero.bio || hero.falaAtaque}”`;
+    $("dossier-bio").textContent = `“${hero.bio || hero.falaAtaque[0]}”`;
     $("dossier-skill-name").textContent = hero.habilidade;
     $("dossier-skill-desc").textContent = hero.descricao;
 
@@ -576,63 +767,56 @@
       if (state.fase === "vitoria" || state.fase === "pronto_dragao") break;
 
       activeHeroId = hero.id;
-      setActionBanner(hero.id, hero.nome, hero.falaAtaque, `Rolando d20 para ${hero.habilidade}...`);
+      setActionBanner(hero.id, hero.nome, null, `Rolando d20 para ${hero.habilidade}...`);
       render();
 
+      const enemies = lightningTargets();
+      const previousHp = state.santaHp;
+      const partyBefore = state.partyHp;
       const res = window.DragaoCombat.executeHeroAction(state, hero);
       await animateD20(res.roll, res.isCrit);
 
-      const [hx, hy] = HERO_COORDS[hero.id] || [0.5, 0.82];
-      const [tx, ty] = TARGET_COORDS[res.target] || TARGET_COORDS.santa;
-      setActionBanner(hero.id, hero.nome, res.speech, res.summary);
+      const amount = res.target === "santa" && hero.id !== "mago" ? previousHp - state.santaHp : res.damage;
+      const summary = res.summary.replace("(-" + res.damage + ")", "(-" + amount + ")");
+      setActionBanner(hero.id, hero.nome, res.speech, res.isFumble ? summary : hero.habilidade);
+      let impactDelay = 0;
 
       if (res.isFumble) {
-        window.DragaoAudio.fumble();
-        showFloat("FALHA! 1", hx, hy - 0.08, "fumble");
+        const recovered = state.partyHp - partyBefore;
+        if (hero.id === "clerigo") {
+          setActionBanner(hero.id, hero.nome, res.speech,
+            summary.replace("+" + res.heal + " HP", "+" + recovered + " HP"));
+        }
+        render();
+        await Promise.all([playFumble(hero, recovered), waitPausable(2700)]);
+        continue;
       } else {
-        if (res.isCrit) {
-          await playCritCutIn(hero);
-          flashCrit();
-        } else {
-          window.DragaoAudio.hit(res.soundType);
-        }
-
-        triggerHeroLunge(hero);
-        window.DragaoFX.launchAttack(res.fxType, hx, hy, tx, ty, res.isCrit);
-
-        if (res.heal > 0) {
-          showFloat(`+${res.heal} HP`, hx, hy - 0.09, "heal");
-        } else {
-          // Subtle hit-stop + shake + boss recoil on impact!
-          setTimeout(() => {
-            shakeStage();
-            if (res.target === "santa" || res.hero.id === "mago") {
-              triggerBossHit();
-            }
-            showFloat(
-              res.isCrit ? `CRÍTICO! -${res.damage}` : `-${res.damage}`,
-              tx,
-              ty - 0.04,
-              res.isCrit ? "crit" : "dmg"
-            );
-          }, res.fxType === "lightning" ? 70 : 230);
-        }
+        const start = performance.now();
+        await playSignature(hero, res.target, res.isCrit, (x, y) => {
+          setActionBanner(hero.id, hero.nome, res.speech, summary);
+          if (hero.id === "clerigo") {
+            showFloat("+" + (state.partyHp - partyBefore) + " HP", x, y - .12, "heal");
+          } else {
+            const damage = hero.id === "mago" ? previousHp - state.santaHp : amount;
+            showFloat((res.isCrit ? "CRÍTICO! -" : "-") + damage, Math.min(x, .83), y - .04, res.isCrit ? "crit" : "dmg");
+          }
+        }, res.roll, enemies);
+        impactDelay = performance.now() - start;
       }
 
       render();
 
       if (res.chainEvent && res.chainEvent.brokeChain) {
-        await waitPausable(1400);
-        triggerDragonRoar();
-        window.DragaoAudio.dragonRoar();
-        window.DragaoFX.burst("chain", 0.5, 0.27);
-        shakeStage();
-        setActionBanner("dragao", "Dragão-Noel", "ROOOAAAR!", res.chainEvent.dragonBonusMsg);
-        showFloat("CORRENTE QUEBRADA!", 0.5, 0.24, "crit");
+        await waitPausable(Math.max(1000, 1400 - impactDelay));
+        activeHeroId = null;
+        const id = state.correntesQuebradas;
+        setActionBanner("dragao", "Dragão-Noel", holidayQuote("dragao", id), res.chainEvent.dragonBonusMsg);
         render();
-        await waitPausable(2600);
+        await Promise.all([playDragon(id), waitPausable(2600)]);
       } else {
-        await waitPausable(res.isCrit || res.isFumble ? 2700 : 2400);
+        const duration = res.isCrit ? 2700 : 2400;
+        const cutInBudget = res.isCrit ? 560 : 0;
+        await waitPausable(Math.max(1450, duration + cutInBudget - impactDelay));
       }
     }
 
@@ -644,7 +828,9 @@
     }
 
     if (state.fase === "pronto_dragao") {
-      setActionBanner("dragao", "Dragão-Noel", "As correntes caíram! Me solte agora!", "Toque em SOLTAR O DRAGÃO-NOEL!");
+      dragonReady = true;
+      // Keep the third-chain punchline on screen until the player unleashes the dragon.
+      $("action-summary").textContent = "Toque em SOLTAR O DRAGÃO-NOEL!";
       $("action-timer-fill").style.transform = "scaleX(0)";
       $("pause-hint").textContent = "pronto!";
       render();
@@ -654,15 +840,19 @@
     // Enemy turn
     render();
     await sleep(220);
+    const attack = state.telegraph;
+    const quote = holidayQuote("santa", attack.id);
+    setActionBanner("santa", "Papai-Noel Malvado", quote, attack.titulo);
+    const attackStart = performance.now();
+    await playEnemyAttack(attack.id);
     const enemyRes = window.DragaoCombat.executeEnemyTurn(state);
     if (enemyRes) {
-      triggerBossLunge();
-      window.DragaoAudio.bossHit();
-      window.DragaoFX.burst("bossSmash", 0.5, 0.82);
-      shakeStage();
+      renderPartyHealth();
+      $("stage-frame").classList.toggle("is-frozen", state.partyFrozen);
+      $("boss-ice-badge").classList.toggle("hidden", !state.santaIceArmor);
       const extra = enemyRes.notes.length ? ` ${enemyRes.notes.join(" ")}` : "";
       const summary = `Papai-Noel usou ${enemyRes.titulo} (-${enemyRes.danoFinal} HP).${extra}`;
-      setActionBanner("santa", "Papai-Noel Malvado", `HO-HO-NÃO! Provem ${enemyRes.titulo}!`, summary);
+      setActionBanner("santa", "Papai-Noel Malvado", quote, summary);
       $("combat-log").textContent = summary;
       showFloat(
         enemyRes.danoFinal > 0 ? `-${enemyRes.danoFinal} HP` : "BLOQUEADO!",
@@ -670,7 +860,7 @@
         0.74,
         enemyRes.danoFinal > 0 ? "dmg" : "heal"
       );
-      await waitPausable(2500);
+      await waitPausable(Math.max(1700, 2500 - (performance.now() - attackStart)));
       render();
     }
 
@@ -681,19 +871,16 @@
 
   async function triggerVictorySequence() {
     activeHeroId = null;
-    $("stage-frame").classList.add("festive");
-    window.DragaoAudio.dragonRoar();
-    window.DragaoFX.burst("dragonFinale", 0.5, 0.35);
-    shakeStage();
+    dragonReady = false;
     setActionBanner(
       "dragao",
       "Dragão-Noel",
-      "ROOOAAAR! O Natal está salvo, bravos aventureiros!",
+      holidayQuote("dragao", 4),
       "Chama festiva derrota o Papai-Noel Malvado!"
     );
     render();
 
-    await sleep(2100);
+    await playDragon(4);
     window.DragaoAudio.victory();
     populateVictoryCard();
     $("overlay-victory").classList.remove("hidden");
@@ -835,6 +1022,7 @@
   }
 
   function resetBattle() {
+    dragonReady = false;
     activeHeroId = null;
     $("stage-frame").classList.remove("festive", "crit-zoom");
     window.DragaoFX.setFestive(false);
@@ -868,16 +1056,16 @@
           <input data-hero="${h.id}" data-key="bio" type="text" value="${escapeHtml(h.bio || "")}" />
         </label>
         <label class="field">
-          <span>Fala de Ataque</span>
-          <input data-hero="${h.id}" data-key="falaAtaque" type="text" value="${escapeHtml(h.falaAtaque)}" />
+          <span>Ataques (uma fala por linha)</span>
+          <textarea rows="4" data-hero="${h.id}" data-key="falaAtaque">${escapeHtml(h.falaAtaque.join("\n"))}</textarea>
         </label>
         <label class="field">
-          <span>Fala de Crítico (20)</span>
-          <input data-hero="${h.id}" data-key="falaCritico" type="text" value="${escapeHtml(h.falaCritico)}" />
+          <span>Críticos (uma fala por linha)</span>
+          <textarea rows="4" data-hero="${h.id}" data-key="falaCritico">${escapeHtml(h.falaCritico.join("\n"))}</textarea>
         </label>
         <label class="field">
-          <span>Fala de Falha Crítica (1)</span>
-          <input data-hero="${h.id}" data-key="falaFalha" type="text" value="${escapeHtml(h.falaFalha)}" />
+          <span>Falhas críticas (uma fala por linha)</span>
+          <textarea rows="4" data-hero="${h.id}" data-key="falaFalha">${escapeHtml(h.falaFalha.join("\n"))}</textarea>
         </label>
       `;
       wrap.appendChild(box);
@@ -892,11 +1080,13 @@
     next.mensagemFinal = $("cfg-mensagem").value.trim() || config.mensagemFinal;
     next.assinatura = $("cfg-assinatura").value.trim() || config.assinatura;
     $("cfg-heroes-container")
-      .querySelectorAll("input[data-hero]")
+      .querySelectorAll("[data-hero][data-key]")
       .forEach((inp) => {
         const hero = next.herois.find((h) => h.id === inp.dataset.hero);
         if (hero && inp.value.trim()) {
-          hero[inp.dataset.key] = inp.value.trim();
+          hero[inp.dataset.key] = inp.tagName === "TEXTAREA"
+            ? [...new Set(inp.value.split("\n").map(line => line.trim()).filter(Boolean))]
+            : inp.value.trim();
         }
       });
     return next;
@@ -1051,7 +1241,7 @@
     $("btn-execute").addEventListener("click", runRound);
 
     $("btn-unleash-dragon").addEventListener("click", async () => {
-      if (state.fase !== "pronto_dragao") return;
+      if (!dragonReady || state.fase !== "pronto_dragao") return;
       window.DragaoCombat.unleashDragon(state);
       await triggerVictorySequence();
     });
@@ -1082,6 +1272,7 @@
     state = window.DragaoCombat.createInitialState(config);
     populateEnvelope();
     window.DragaoFX.init($("fx-canvas"));
+    if (document.documentElement.hasAttribute("data-preview")) return setupPreview();
     bindEvents();
     render();
   }
