@@ -1,0 +1,2557 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#11131a" />
+  <meta name="description" content="Uma mini aventura estilo Game Boy para ajudar o Dragão a trazer 2027!" />
+
+  <!-- Preview do link para WhatsApp, Telegram, Discord e redes sociais -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="DRAGON BOY 2027" />
+  <meta property="og:title" content="DRAGON BOY 2027 — Cartão Interativo de Ano Novo" />
+  <meta property="og:description" content="Explore a masmorra, role um D20, recupere o Dígito 7 e ajude o Dragão a trazer 2027!" />
+  <meta property="og:url" content="https://cassianobm.github.io/pages/anonovo.html" />
+  <meta property="og:image" content="https://cassianobm.github.io/pages/anonovo-preview.png" />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Dragon Boy 2027 - Jogo 8-bit de Ano Novo com dragão voando sobre cidade iluminada" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="DRAGON BOY 2027 — Cartão Interativo de Ano Novo" />
+  <meta name="twitter:description" content="Explore a masmorra, role um D20, recupere o Dígito 7 e ajude o Dragão a trazer 2027!" />
+  <meta name="twitter:image" content="https://cassianobm.github.io/pages/anonovo-preview.png" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23090d24'/%3E%3Crect x='1' y='1' width='14' height='14' rx='2' fill='none' stroke='%23ffec27' stroke-width='1'/%3E%3Cpath d='M4 4h8v2l-4 6H6l3.5-6H4z' fill='%23ffec27'/%3E%3C/svg%3E" />
+  <title>DRAGON BOY 2027 — Aventura de Ano Novo</title>
+  <style>
+    :root {
+      --gb-shell: #c8c8c0;
+      --gb-shell-dark: #9c9c94;
+      --gb-shell-light: #e5e5dd;
+      --gb-bezel: #4b4d58;
+      --gb-btn-red: #8e2449;
+      --gb-btn-red-dark: #5f1630;
+      --gb-dpad: #222328;
+      --dmg-0: #9bbc0f;
+      --dmg-1: #8bac0f;
+      --dmg-2: #306230;
+      --dmg-3: #0f380f;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #272c3a 0%, #11131a 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Courier New", Courier, monospace;
+      overflow: hidden;
+    }
+
+    .console {
+      width: min(94vw, 410px);
+      max-height: 98dvh;
+      background: linear-gradient(145deg, var(--gb-shell-light) 0%, var(--gb-shell) 55%, var(--gb-shell-dark) 100%);
+      border-radius: 18px 18px 52px 18px;
+      padding: 14px 16px 20px 16px;
+      box-shadow:
+        0 22px 48px rgba(0, 0, 0, 0.6),
+        inset 0 2px 3px rgba(255, 255, 255, 0.72),
+        inset -3px -4px 8px rgba(0, 0, 0, 0.25);
+      border: 2px solid #888880;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .brand {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      color: #2f355c;
+      text-transform: uppercase;
+    }
+
+    .sound-toggle {
+      background: #40434e;
+      color: #ecece4;
+      border: 1px solid #262830;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 10px;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.2), 0 2px 3px rgba(0,0,0,0.3);
+    }
+
+    .sound-toggle:active {
+      transform: translateY(1px);
+    }
+
+    .bezel {
+      background: var(--gb-bezel);
+      border-radius: 12px 12px 32px 12px;
+      padding: 12px 14px 14px 14px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+      border: 2px solid #353740;
+      position: relative;
+    }
+
+    .bezel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      color: #b7bac4;
+      font-size: 8px;
+      letter-spacing: 1px;
+    }
+
+    .bezel-line {
+      height: 2px;
+      flex: 1;
+      margin: 0 8px;
+      background: linear-gradient(to bottom, #6b2442 0%, #6b2442 40%, #2b3f73 60%, #2b3f73 100%);
+      opacity: 0.9;
+    }
+
+    .screen-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .battery-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 24px;
+      flex-shrink: 0;
+    }
+
+    .led {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e02c2c;
+      box-shadow: 0 0 6px #ff4242, inset 0 1px 2px rgba(255,255,255,0.6);
+      border: 1px solid #5c1010;
+      transition: background 0.6s, box-shadow 0.6s;
+    }
+
+    .led.festive {
+      background: #ffd166;
+      box-shadow: 0 0 8px #ffec27, inset 0 1px 2px rgba(255,255,255,0.8);
+      border-color: #9c6b00;
+    }
+
+    .led-label {
+      font-size: 6px;
+      color: #a3a7b2;
+      letter-spacing: 0.3px;
+    }
+
+    .canvas-wrap {
+      flex: 1;
+      background: var(--dmg-0);
+      border: 3px solid #26292e;
+      border-radius: 4px;
+      overflow: hidden;
+      aspect-ratio: 160 / 144;
+      box-shadow: inset 0 0 12px rgba(15, 56, 15, 0.25);
+    }
+
+    canvas#gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .console-label {
+      margin: 10px 0 10px 6px;
+      color: #2f355c;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 15px;
+      letter-spacing: 0.8px;
+    }
+
+    .console-label span {
+      font-size: 10px;
+      font-style: normal;
+      letter-spacing: 1.4px;
+      margin-left: 4px;
+      opacity: 0.85;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 12px 6px;
+    }
+
+    .dpad {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      flex-shrink: 0;
+    }
+
+    .dpad-btn {
+      position: absolute;
+      background: var(--gb-dpad);
+      border: 1px solid #111216;
+      color: #4f5360;
+      font-size: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 3px 0 #141519;
+    }
+
+    .dpad-btn:active, .dpad-btn.active {
+      background: #18191e;
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #0c0c0f;
+    }
+
+    .dpad-up    { top: 0;    left: 37px; width: 38px; height: 39px; border-radius: 6px 6px 0 0; }
+    .dpad-down  { bottom: 0; left: 37px; width: 38px; height: 39px; border-radius: 0 0 6px 6px; }
+    .dpad-left  { top: 37px; left: 0;    width: 39px; height: 38px; border-radius: 6px 0 0 6px; }
+    .dpad-right { top: 37px; right: 0;   width: 39px; height: 38px; border-radius: 0 6px 6px 0; }
+    .dpad-center {
+      position: absolute;
+      top: 37px; left: 37px; width: 38px; height: 38px;
+      background: var(--gb-dpad);
+      pointer-events: none;
+    }
+    .dpad-center::after {
+      content: "";
+      position: absolute;
+      top: 7px; left: 7px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #18191e 35%, #2a2c34 100%);
+    }
+
+    .ab-group {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      transform: rotate(-22deg);
+      margin-right: 4px;
+    }
+
+    .ab-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ab-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #ab345e 0%, var(--gb-btn-red) 65%, var(--gb-btn-red-dark) 100%);
+      border: 2px solid #4e1026;
+      color: rgba(255,255,255,0.22);
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 4px 0 #4e1026, 0 6px 10px rgba(0,0,0,0.35);
+    }
+
+    .ab-btn:active, .ab-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #4e1026, 0 2px 4px rgba(0,0,0,0.35);
+    }
+
+    .ab-label {
+      font-size: 11px;
+      font-weight: 900;
+      color: #2f355c;
+      letter-spacing: 0.5px;
+    }
+
+    .meta-controls {
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      margin-top: 2px;
+    }
+
+    .meta-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transform: rotate(-22deg);
+    }
+
+    .meta-btn {
+      width: 44px;
+      height: 13px;
+      border-radius: 10px;
+      background: linear-gradient(to bottom, #7a7d87, #4a4c54);
+      border: 1px solid #2b2d34;
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 0 #26282f;
+    }
+
+    .meta-btn:active, .meta-btn.active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 #26282f;
+    }
+
+    .meta-label {
+      font-size: 8px;
+      font-weight: bold;
+      color: #2f355c;
+      letter-spacing: 1px;
+    }
+
+    .speaker {
+      position: absolute;
+      bottom: 14px;
+      right: 20px;
+      display: flex;
+      gap: 5px;
+      transform: rotate(-25deg);
+      pointer-events: none;
+    }
+
+    .speaker span {
+      width: 4px;
+      height: 32px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.24);
+      box-shadow: inset 1px 0 2px rgba(0,0,0,0.5);
+    }
+
+    .hint-bar {
+      text-align: center;
+      margin-top: 8px;
+      font-size: 9px;
+      color: #464954;
+      line-height: 1.35;
+    }
+
+    @media (max-height: 690px) {
+      .console { padding: 10px 12px 14px 12px; }
+      .bezel { padding: 8px 10px 10px 10px; }
+      .console-label { margin: 6px 0 6px 4px; font-size: 13px; }
+      .controls { padding: 2px 4px 8px 4px; }
+      .dpad { transform: scale(0.88); transform-origin: left center; }
+      .ab-group { transform: rotate(-22deg) scale(0.88); }
+      .hint-bar { display: none; }
+    }
+
+    @media (max-width: 370px) {
+      .console { padding: 10px 10px 16px 10px; }
+      .dpad { transform: scale(0.86); transform-origin: left center; }
+      .ab-group { gap: 10px; transform: rotate(-22deg) scale(0.86); }
+    }
+  </style>
+</head>
+<body>
+  <main class="console" aria-label="Console portátil Dragon Boy 2027">
+    <div class="top-bar">
+      <div class="brand">EDITION 2027</div>
+      <button id="soundToggleBtn" class="sound-toggle" type="button" aria-pressed="true">SOM: ON</button>
+    </div>
+
+    <div class="bezel">
+      <div class="bezel-header">
+        <span>DOT MATRIX WITH STEREO SOUND</span>
+        <div class="bezel-line"></div>
+      </div>
+      <div class="screen-row">
+        <div class="battery-indicator">
+          <div id="powerLed" class="led" aria-hidden="true"></div>
+          <span class="led-label">BATT</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="gameCanvas" width="160" height="144"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="console-label">DRAGON BOY <span>2027</span></div>
+
+    <section class="controls" aria-label="Controles do jogo">
+      <div class="dpad" role="group" aria-label="Direcional">
+        <button class="dpad-btn dpad-up" data-key="up" type="button" aria-label="Cima">▲</button>
+        <button class="dpad-btn dpad-down" data-key="down" type="button" aria-label="Baixo">▼</button>
+        <button class="dpad-btn dpad-left" data-key="left" type="button" aria-label="Esquerda">◀</button>
+        <button class="dpad-btn dpad-right" data-key="right" type="button" aria-label="Direita">▶</button>
+        <div class="dpad-center" aria-hidden="true"></div>
+      </div>
+
+      <div class="ab-group" role="group" aria-label="Botões de ação">
+        <div class="ab-wrap">
+          <button class="ab-btn" data-key="b" type="button" aria-label="Botão B">B</button>
+          <span class="ab-label">B</span>
+        </div>
+        <div class="ab-wrap">
+          <button class="ab-btn" data-key="a" type="button" aria-label="Botão A">A</button>
+          <span class="ab-label">A</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="meta-controls">
+      <div class="meta-wrap">
+        <button class="meta-btn" data-key="select" type="button" aria-label="Select (Inventário)"></button>
+        <span class="meta-label">SELECT</span>
+      </div>
+      <div class="meta-wrap">
+        <button class="meta-btn" data-key="start" type="button" aria-label="Start (Iniciar)"></button>
+        <span class="meta-label">START</span>
+      </div>
+    </div>
+
+    <div class="speaker" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="hint-bar">
+      Teclado: Setas/WASD · A: Z/Espaco/Enter · B: X · Select: I
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      // ============================================================
+      // 1. CONFIGURAÇÃO, PALETA DMG-01 E PARÂMETRO DE URL (?para=Nome)
+      // ============================================================
+      const CANVAS_W = 160;
+      const CANVAS_H = 144;
+      const TILE = 16;
+      const COLS = 10;
+      const ROWS = 9;
+
+      const PALETTE = {
+        "0": "#9bbc0f", // Mais claro
+        "1": "#8bac0f", // Médio claro
+        "2": "#306230", // Médio escuro
+        "3": "#0f380f"  // Mais escuro
+      };
+
+      // Opcional: ?para=Joao personaliza a saudação final
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawRecipient = (urlParams.get("para") || "").trim().slice(0, 14);
+      const RECIPIENT = rawRecipient
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9 ]/g, "")
+        .toUpperCase();
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      ctx.imageSmoothingEnabled = false;
+      const powerLed = document.getElementById("powerLed");
+
+      // ============================================================
+      // 2. FONTE BITMAP 5x7 NÍTIDA (100% PIXEL PERFECT)
+      // ============================================================
+      const FONT_5X7 = {
+        " ": [0,0,0,0,0,0,0],
+        "A": [14,17,17,31,17,17,17],
+        "B": [30,17,17,30,17,17,30],
+        "C": [14,17,16,16,16,17,14],
+        "D": [28,18,17,17,17,18,28],
+        "E": [31,16,16,30,16,16,31],
+        "F": [31,16,16,30,16,16,16],
+        "G": [14,17,16,19,17,17,15],
+        "H": [17,17,17,31,17,17,17],
+        "I": [14,4,4,4,4,4,14],
+        "J": [7,2,2,2,18,18,12],
+        "K": [17,18,20,24,20,18,17],
+        "L": [16,16,16,16,16,16,31],
+        "M": [17,27,21,21,17,17,17],
+        "N": [17,25,21,19,17,17,17],
+        "O": [14,17,17,17,17,17,14],
+        "P": [30,17,17,30,16,16,16],
+        "Q": [14,17,17,17,21,18,13],
+        "R": [30,17,17,30,20,18,17],
+        "S": [15,16,16,14,1,1,30],
+        "T": [31,4,4,4,4,4,4],
+        "U": [17,17,17,17,17,17,14],
+        "V": [17,17,17,17,17,10,4],
+        "W": [17,17,17,21,21,27,17],
+        "X": [17,17,10,4,10,17,17],
+        "Y": [17,17,10,4,4,4,4],
+        "Z": [31,1,2,4,8,16,31],
+        "0": [14,17,19,21,25,17,14],
+        "1": [4,12,4,4,4,4,14],
+        "2": [14,17,1,6,8,16,31],
+        "3": [30,1,1,14,1,1,30],
+        "4": [2,6,10,18,31,2,2],
+        "5": [31,16,30,1,1,17,14],
+        "6": [14,16,30,17,17,17,14],
+        "7": [31,1,2,4,8,8,8],
+        "8": [14,17,17,14,17,17,14],
+        "9": [14,17,17,15,1,2,12],
+        ".": [0,0,0,0,0,12,12],
+        ",": [0,0,0,0,0,6,4],
+        "!": [4,4,4,4,4,0,4],
+        "?": [14,17,1,6,4,0,4],
+        ":": [0,12,12,0,12,12,0],
+        "-": [0,0,0,31,0,0,0],
+        "+": [0,4,4,31,4,4,0],
+        "/": [1,2,2,4,8,8,16],
+        "(": [2,4,8,8,8,4,2],
+        ")": [8,4,2,2,2,4,8],
+        "[": [14,8,8,8,8,8,14],
+        "]": [14,2,2,2,2,2,14],
+        "'": [4,4,0,0,0,0,0],
+        "\"": [10,10,0,0,0,0,0],
+        ">": [8,4,2,1,2,4,8],
+        "*": [0,10,4,31,4,10,0],
+        "&": [12,18,20,8,21,18,13]
+      };
+
+      function normalizeText(str) {
+        return String(str)
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toUpperCase();
+      }
+
+      function drawPixelText(text, x, y, color, scale = 1, align = "left") {
+        const clean = normalizeText(text);
+        const charW = 6 * scale;
+        const totalW = clean.length * charW - scale;
+        let startX = Math.round(x);
+        if (align === "center") startX = Math.round(x - totalW / 2);
+        else if (align === "right") startX = Math.round(x - totalW);
+
+        ctx.fillStyle = color;
+        for (let i = 0; i < clean.length; i++) {
+          const glyph = FONT_5X7[clean[i]] || FONT_5X7[" "];
+          const gx = startX + i * charW;
+          for (let row = 0; row < 7; row++) {
+            const bits = glyph[row];
+            for (let col = 0; col < 5; col++) {
+              if (bits & (1 << (4 - col))) {
+                ctx.fillRect(gx + col * scale, Math.round(y) + row * scale, scale, scale);
+              }
+            }
+          }
+        }
+      }
+
+      // ============================================================
+      // 3. ÁUDIO 8-BIT + TRILHA SONORA CHIPTUNE (WEB AUDIO API)
+      // ============================================================
+      const AudioSys = {
+        ctx: null,
+        unlocked: false,
+        muted: false,
+        bgmMode: "none", // "none" | "dungeon" | "finale"
+        bgmStep: 0,
+        bgmTimer: 0,
+
+        init() {
+          // iOS 17+ Safari: permite tocar áudio mesmo com a chave física no silencioso
+          try {
+            if (navigator.audioSession && navigator.audioSession.type !== "playback") {
+              navigator.audioSession.type = "playback";
+            }
+          } catch (_) {}
+
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (!this.ctx) return;
+
+          if (this.ctx.state !== "running") {
+            this.ctx.resume().catch(() => {});
+          }
+
+          // Desbloqueio clássico para WebKit/iOS Safari via buffer silencioso síncrono
+          if (!this.unlocked || this.ctx.state !== "running") {
+            try {
+              const buf = this.ctx.createBuffer(1, 1, 22050);
+              const src = this.ctx.createBufferSource();
+              src.buffer = buf;
+              src.connect(this.ctx.destination);
+              src.start(0);
+              if (this.ctx.state === "running") this.unlocked = true;
+            } catch (_) {}
+          }
+        },
+
+        tone(freq, dur, type = "square", vol = 0.05, delay = 0) {
+          if (this.muted || !this.ctx || freq <= 0) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.015);
+        },
+
+        noise(dur, vol = 0.04, delay = 0) {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const bufferSize = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+          const src = this.ctx.createBufferSource();
+          src.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.setValueAtTime(900, now);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(now);
+          src.stop(now + dur + 0.02);
+        },
+
+        step()     { this.tone(115, 0.03, "triangle", 0.04); },
+        blip()     { this.tone(540, 0.02, "square", 0.022); },
+        confirm()  { this.tone(660, 0.045, "square", 0.045, 0); this.tone(880, 0.06, "square", 0.04, 0.04); },
+        locked()   { this.tone(180, 0.08, "square", 0.05, 0); this.tone(130, 0.13, "square", 0.05, 0.075); },
+        ignite()   { this.noise(0.14, 0.06, 0); this.tone(330, 0.08, "triangle", 0.05, 0.02); this.tone(520, 0.12, "square", 0.045, 0.08); },
+        rune(idx)  { const f = [392, 493.88, 587.33][idx % 3]; this.tone(f, 0.12, "square", 0.05); },
+        diceTick() { this.tone(420 + Math.random() * 340, 0.028, "square", 0.035); },
+        item() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((n, i) =>
+            this.tone(n, 0.09, "square", 0.05, i * 0.065)
+          );
+        },
+        crit20() {
+          const seq = [
+            { f: 523.25, d: 0.08, t: 0.00 },
+            { f: 659.25, d: 0.08, t: 0.08 },
+            { f: 783.99, d: 0.08, t: 0.16 },
+            { f: 1046.5, d: 0.16, t: 0.24 },
+            { f: 1318.5, d: 0.30, t: 0.38 }
+          ];
+          seq.forEach(s => this.tone(s.f, s.d, "square", 0.055, s.t));
+        },
+        dragonRoar() {
+          if (this.muted || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.42);
+          gain.gain.setValueAtTime(0.055, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.46);
+        },
+        firework() {
+          this.noise(0.22, 0.055, 0);
+          this.tone(740 + Math.random() * 320, 0.08, "triangle", 0.03, 0.03);
+        },
+
+        setBGM(mode) {
+          if (this.bgmMode === mode) return;
+          this.bgmMode = mode;
+          this.bgmStep = 0;
+          this.bgmTimer = 0;
+        },
+
+        updateBGM(dt) {
+          if (this.muted || !this.ctx || this.ctx.state !== "running" || this.bgmMode === "none") return;
+
+          // Melodia medieval suave para masmorra (16 passos)
+          const DUNGEON_LEAD = [
+            293.66, 0, 349.23, 392.00, 440.00, 0, 392.00, 349.23,
+            329.63, 0, 293.66, 261.63, 293.66, 0, 220.00, 0
+          ];
+          const DUNGEON_BASS = [
+            146.83, 0, 146.83, 0, 174.61, 0, 174.61, 0,
+            130.81, 0, 130.81, 0, 110.00, 0, 146.83, 0
+          ];
+
+          // Melodia festiva heroica para o voo e Ano Novo (16 passos)
+          const FINALE_LEAD = [
+            523.25, 0, 659.25, 783.99, 1046.50, 0, 783.99, 880.00,
+            783.99, 659.25, 587.33, 659.25, 523.25, 0, 392.00, 0
+          ];
+          const FINALE_BASS = [
+            261.63, 0, 196.00, 0, 220.00, 0, 174.61, 0,
+            196.00, 0, 146.83, 0, 130.81, 0, 196.00, 0
+          ];
+
+          const stepDur = this.bgmMode === "finale" ? 0.19 : 0.25;
+          this.bgmTimer += dt;
+          if (this.bgmTimer >= stepDur) {
+            this.bgmTimer -= stepDur;
+            const lead = this.bgmMode === "finale" ? FINALE_LEAD : DUNGEON_LEAD;
+            const bass = this.bgmMode === "finale" ? FINALE_BASS : DUNGEON_BASS;
+            const idx = this.bgmStep % lead.length;
+
+            if (lead[idx] > 0) {
+              this.tone(lead[idx], stepDur * 0.78, "square", this.bgmMode === "finale" ? 0.024 : 0.018);
+            }
+            if (bass[idx] > 0) {
+              this.tone(bass[idx], stepDur * 0.85, "triangle", 0.026);
+            }
+            this.bgmStep++;
+          }
+        }
+      };
+
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      soundToggleBtn.addEventListener("click", () => {
+        AudioSys.init();
+        AudioSys.muted = !AudioSys.muted;
+        soundToggleBtn.textContent = AudioSys.muted ? "SOM: OFF" : "SOM: ON";
+        soundToggleBtn.setAttribute("aria-pressed", String(!AudioSys.muted));
+        if (!AudioSys.muted) AudioSys.confirm();
+      });
+
+      // ============================================================
+      // 4. SPRITES E TILES PIXEL ART (MATRIZES EM CÓDIGO)
+      // ============================================================
+      const RAW_SPRITES = {
+        floor: [
+          "0000000000000000",
+          "0000001000000000",
+          "0000000000000000",
+          "0000000000000000",
+          "1111111111111111",
+          "0000000100000000",
+          "0000000100000000",
+          "0000000100000000",
+          "0000000100000000",
+          "0000000100000000",
+          "1111111111111111",
+          "0001000000000000",
+          "0001000000000100",
+          "0001000000000000",
+          "0001000000000000",
+          "0001000000000000"
+        ],
+        carpet: [
+          "1222222222222221",
+          "1211111111111121",
+          "1212222222222121",
+          "1212111111112121",
+          "1212101111012121",
+          "1212110110112121",
+          "1212111001112121",
+          "1212110110112121",
+          "1212110110112121",
+          "1212111001112121",
+          "1212110110112121",
+          "1212101111012121",
+          "1212111111112121",
+          "1212222222222121",
+          "1211111111111121",
+          "1222222222222221"
+        ],
+        wall: [
+          "3333333333333333",
+          "3222222322222223",
+          "3221122322112223",
+          "3222222322222223",
+          "3333333333333333",
+          "3222322222232223",
+          "3212322112232123",
+          "3222322222232223",
+          "3333333333333333",
+          "3222222322222223",
+          "3211222322211223",
+          "3222222322222223",
+          "3333333333333333",
+          "2222222222222222",
+          "1111111111111111",
+          "3333333333333333"
+        ],
+        battlement: [
+          "3333..3333..3333",
+          "3223..3223..3223",
+          "3223333223333223",
+          "3222222222222223",
+          "3333333333333333",
+          "3222222322222223",
+          "3211222322112223",
+          "3222222322222223",
+          "3333333333333333",
+          "3222322222232223",
+          "3222322112232223",
+          "3333333333333333",
+          "2222222222222222",
+          "1111111111111111",
+          "2222222222222222",
+          "3333333333333333"
+        ],
+        star_sky_0: [
+          "3333333333333333",
+          "3333333333333333",
+          "3330333333333333",
+          "3333333333333333",
+          "3333333333331333",
+          "3333333333333333",
+          "3333333333333333",
+          "3333333233333333",
+          "3333333333333333",
+          "3333333333333333",
+          "3333333333033333",
+          "3333333333333333",
+          "3313333333333333",
+          "3333333333333333",
+          "3333333333333333",
+          "3333333333333333"
+        ],
+        star_sky_1: [
+          "3333333333333333",
+          "3333333333333333",
+          "3331333333333333",
+          "3333333333333333",
+          "3333333333330333",
+          "3333333333333333",
+          "3333333333333333",
+          "3333333033333333",
+          "3333333333333333",
+          "3333333333333333",
+          "3333333333133333",
+          "3333333333333333",
+          "3303333333333333",
+          "3333333333333333",
+          "3333333333333333",
+          "3333333333333333"
+        ],
+        torch_0: [
+          "3333333333333333",
+          "3222223032222223",
+          "3222230003222223",
+          "3222230103222223",
+          "3333331013333333",
+          "3222223332222223",
+          "3222222322222223",
+          "3222222322222223",
+          "3333333333333333",
+          "3222222322222223",
+          "3222223332222223",
+          "3222222222222223",
+          "3333333333333333",
+          "2222222222222222",
+          "1111111111111111",
+          "3333333333333333"
+        ],
+        torch_1: [
+          "3333333333333333",
+          "3222222032222223",
+          "3222230103222223",
+          "3222230003222223",
+          "3333330103333333",
+          "3222223332222223",
+          "3222222322222223",
+          "3222222322222223",
+          "3333333333333333",
+          "3222222322222223",
+          "3222223332222223",
+          "3222222222222223",
+          "3333333333333333",
+          "2222222222222222",
+          "1111111111111111",
+          "3333333333333333"
+        ],
+        pillar: [
+          "................",
+          "..333333333333..",
+          ".32111111111123.",
+          "..333333333333..",
+          "...3212212213...",
+          "...3212212213...",
+          "...3212212213...",
+          "...3212212213...",
+          "...3212212213...",
+          "...3212212213...",
+          "...3212212213...",
+          "..333333333333..",
+          ".32211111111223.",
+          ".32222222222223.",
+          "..333333333333..",
+          "................"
+        ],
+        door_locked: [
+          "3333333333333333",
+          "3222333333332223",
+          "3223222222223223",
+          "3232232222322323",
+          "3232232222322323",
+          "3233333333333323",
+          "3232222332222323",
+          "3232223003222323",
+          "3232223003222323",
+          "3232222332222323",
+          "3233333333333323",
+          "3232232222322323",
+          "3232232222322323",
+          "3232222222222323",
+          "3232222222222323",
+          "3333333333333333"
+        ],
+        door_open: [
+          "3333333333333333",
+          "3222333333332223",
+          "3223333333333223",
+          "3233333333333323",
+          "3233333333333323",
+          "3233333333333323",
+          "3233333223333323",
+          "3233332112333323",
+          "3233332112333323",
+          "3233333223333323",
+          "3233333333333323",
+          "3233333333333323",
+          "3233333333333323",
+          "3233333333333323",
+          "3233333333333323",
+          "3333000000003333"
+        ],
+        stairs: [
+          "3333333333333333",
+          "3000000000000003",
+          "3111111111111113",
+          "3333333333333333",
+          "3000000000000003",
+          "3222222222222223",
+          "3333333333333333",
+          "3111111111111113",
+          "3222222222222223",
+          "3333333333333333",
+          "3111111111111113",
+          "3222222222222223",
+          "3333333333333333",
+          "3222222222222223",
+          "3222222222222223",
+          "3333333333333333"
+        ],
+        brazier_off: [
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "...3333333333...",
+          "..322222222223..",
+          "..323333333323..",
+          "...3222222223...",
+          "....33222233....",
+          ".....322223.....",
+          ".....321123.....",
+          "....32222223....",
+          "...3333333333...",
+          "................",
+          "................"
+        ],
+        brazier_on_0: [
+          ".......33.......",
+          "......3003......",
+          ".....300003.....",
+          "....30011003....",
+          "....30100103....",
+          "...3333333333...",
+          "..322222222223..",
+          "..321100001123..",
+          "...3222222223...",
+          "....33222233....",
+          ".....322223.....",
+          ".....321123.....",
+          "....32222223....",
+          "...3333333333...",
+          "................",
+          "................"
+        ],
+        brazier_on_1: [
+          "......33........",
+          ".....3003.......",
+          ".....30003......",
+          "....3010003.....",
+          "....30011003....",
+          "...3333333333...",
+          "..322222222223..",
+          "..321001100123..",
+          "...3222222223...",
+          "....33222233....",
+          ".....322223.....",
+          ".....321123.....",
+          "....32222223....",
+          "...3333333333...",
+          "................",
+          "................"
+        ],
+        chest_closed: [
+          "................",
+          "................",
+          "..333333333333..",
+          ".32222222222223.",
+          ".32111111111123.",
+          ".32222222222223.",
+          ".33333300333333.",
+          ".32222300322223.",
+          ".32222233222223.",
+          ".32222222222223.",
+          ".32222222222223.",
+          ".32222222222223.",
+          "..333333333333..",
+          "................",
+          "................",
+          "................"
+        ],
+        chest_open: [
+          "..333333333333..",
+          ".32222222222223.",
+          ".32333333333323.",
+          ".33333333333333.",
+          ".32000000000023.",
+          ".32010000001023.",
+          ".33333300333333.",
+          ".32222300322223.",
+          ".32222233222223.",
+          ".32222222222223.",
+          ".32222222222223.",
+          ".32222222222223.",
+          "..333333333333..",
+          "................",
+          "................",
+          "................"
+        ],
+        tablet: [
+          "................",
+          "....33333333....",
+          "...3211111123...",
+          "..321111111123..",
+          "..321333333123..",
+          "..321111111123..",
+          "..321331333123..",
+          "..321111111123..",
+          "..321333311123..",
+          "..321111111123..",
+          "..322222222223..",
+          "..333333333333..",
+          ".32222222222223.",
+          ".33333333333333.",
+          "................",
+          "................"
+        ],
+        sage: [
+          "......3333......",
+          ".....322223.....",
+          "....32222223....",
+          "...3333333333...",
+          "....30000003....",
+          "....30300303....",
+          "....30000003....",
+          "...3000000003...",
+          "..323000000323..",
+          "..322300003223..",
+          "..322233332223..",
+          "...3222222223...",
+          "...3222222223...",
+          "....322..223....",
+          "....333..333....",
+          "................"
+        ],
+        // Aventureiro com capuz/capa (2 frames por direção)
+        player_down_0: [
+          ".....333333.....",
+          "....32222223....",
+          "...3221111223...",
+          "...3300000033...",
+          "...3030000303...",
+          "...3000000003...",
+          "....33333333....",
+          "...3220000223...",
+          "..322322223223..",
+          "..302221122203..",
+          "...3222222223...",
+          "...3223333223...",
+          "....323..323....",
+          "....333..333....",
+          "................",
+          "................"
+        ],
+        player_down_1: [
+          ".....333333.....",
+          "....32222223....",
+          "...3221111223...",
+          "...3300000033...",
+          "...3030000303...",
+          "...3000000003...",
+          "....33333333....",
+          "...3220000223...",
+          "..322322223223..",
+          "..302221122203..",
+          "...3222222223...",
+          "...3223333223...",
+          "...323....323...",
+          "...333....333...",
+          "................",
+          "................"
+        ],
+        player_up_0: [
+          ".....333333.....",
+          "....32222223....",
+          "...3222222223...",
+          "...3222222223...",
+          "...3222222223...",
+          "...3333333333...",
+          "....32222223....",
+          "...3222222223...",
+          "..322221122223..",
+          "..302222222203..",
+          "...3222222223...",
+          "...3223333223...",
+          "....323..323....",
+          "....333..333....",
+          "................",
+          "................"
+        ],
+        player_up_1: [
+          ".....333333.....",
+          "....32222223....",
+          "...3222222223...",
+          "...3222222223...",
+          "...3222222223...",
+          "...3333333333...",
+          "....32222223....",
+          "...3222222223...",
+          "..322221122223..",
+          "..302222222203..",
+          "...3222222223...",
+          "...3223333223...",
+          "...323....323...",
+          "...333....333...",
+          "................",
+          "................"
+        ],
+        player_left_0: [
+          ".....333333.....",
+          "....32222223....",
+          "...3211222223...",
+          "...3000022223...",
+          "...3030022223...",
+          "...3000022223...",
+          "....33333333....",
+          "....32222223....",
+          "...3220022223...",
+          "...3220022223...",
+          "....32222223....",
+          "....3223223.....",
+          "....323.323.....",
+          "....333.333.....",
+          "................",
+          "................"
+        ],
+        player_left_1: [
+          ".....333333.....",
+          "....32222223....",
+          "...3211222223...",
+          "...3000022223...",
+          "...3030022223...",
+          "...3000022223...",
+          "....33333333....",
+          "....32222223....",
+          "...3220022223...",
+          "...3220022223...",
+          "....32222223....",
+          "....3223223.....",
+          "...323...323....",
+          "...333...333....",
+          "................",
+          "................"
+        ],
+        player_right_0: [
+          ".....333333.....",
+          "....32222223....",
+          "...3222221123...",
+          "...3222200003...",
+          "...3222200303...",
+          "...3222200003...",
+          "....33333333....",
+          "....32222223....",
+          "...3222200223...",
+          "...3222200223...",
+          "....32222223....",
+          ".....3223223....",
+          ".....323.323....",
+          ".....333.333....",
+          "................",
+          "................"
+        ],
+        player_right_1: [
+          ".....333333.....",
+          "....32222223....",
+          "...3222221123...",
+          "...3222200003...",
+          "...3222200303...",
+          "...3222200003...",
+          "....33333333....",
+          "....32222223....",
+          "...3222200223...",
+          "...3222200223...",
+          "....32222223....",
+          ".....3223223....",
+          "....323...323...",
+          "....333...333...",
+          "................",
+          "................"
+        ],
+        item_7: [
+          "................",
+          "....33333333....",
+          "...3000000003...",
+          "...3011111003...",
+          "...3333330003...",
+          "........3003....",
+          ".......3003.....",
+          "......3003......",
+          ".....3003.......",
+          ".....3003.......",
+          "....3003........",
+          "....3003........",
+          "....3333........",
+          "................",
+          "................",
+          "................"
+        ]
+      };
+
+      // Dragão Guardião 32x24 (no topo da torre, 2 frames)
+      const RAW_DRAGON_IDLE = [
+        [
+          "...........33......33...........",
+          "..........303......303..........",
+          "....333...323333333323...333....",
+          "..3322233.322222222223.3322233..",
+          ".322111223320322223023322111223.",
+          "32211111223222222222232211111223",
+          "32112221123322000022332112221123",
+          "32223332222333333333322223332223",
+          ".333...322222111111222223...333.",
+          "........3222110000112223........",
+          ".........32211000011223.........",
+          ".........32221111112223.........",
+          "........3222221111222223........",
+          "........3222222222222223........",
+          ".......322332222222233223.......",
+          ".......323..32222223..323.......",
+          ".......333..32222223..333.......",
+          "............32233223............",
+          "...........3223..3223...........",
+          "..........3003....3003..........",
+          "..........3333....3333..........",
+          "................................",
+          "................................",
+          "................................"
+        ],
+        [
+          "................................",
+          "...........33......33...........",
+          "..........303......303..........",
+          "..........323333333323..........",
+          "...3333...322222222223...3333...",
+          ".33222233.320322223023.33222233.",
+          "32211112233222222222233221111223",
+          "32112211223322000022332211221123",
+          "32223332222333333333322223332223",
+          ".333...322222111111222223...333.",
+          "........3222110000112223........",
+          ".........32211000011223.........",
+          ".........32221111112223.........",
+          "........3222221111222223........",
+          "........3222222222222223........",
+          ".......322332222222233223.......",
+          ".......323..32222223..323.......",
+          ".......333..32222223..333.......",
+          "............32233223............",
+          "...........3223..3223...........",
+          "..........3003....3003..........",
+          "..........3333....3333..........",
+          "................................",
+          "................................"
+        ]
+      ];
+
+      // Dragão voando de perfil (32x20, 2 frames de asa) — funciona em DMG e colorido!
+      const RAW_DRAGON_FLY = [
+        [
+          "............33333...............",
+          "..........332222233.............",
+          ".........32211112223............",
+          "........322111222223............",
+          ".........3222222223.....33......",
+          "..........33222223.....3203.....",
+          "............32223333333222233...",
+          "....33......322222222222203223..",
+          "..33233....32222222222222222223.",
+          ".32222233332222111112222223333..",
+          "..333222222222110001122233......",
+          ".....3333222222111112223........",
+          ".........33322222222233.........",
+          "............323...323...........",
+          "...........303.....303..........",
+          "...........33.......33..........",
+          "................................",
+          "................................",
+          "................................",
+          "................................"
+        ],
+        [
+          "................................",
+          "................................",
+          "................................",
+          "................................",
+          "........................33......",
+          ".......................3203.....",
+          "............33333333333222233...",
+          "....33.....3222222222222203223..",
+          "..33233...322222222222222222223.",
+          ".32222233322222111112222223333..",
+          "..333222222222110001122233......",
+          ".....3333222222111112223........",
+          ".........33222222222233.........",
+          ".........32211223..323..........",
+          "........322111223..303..........",
+          ".........3222223....33..........",
+          "..........33333.................",
+          "................................",
+          "................................",
+          "................................"
+        ]
+      ];
+
+      function compileMatrix(rows, paletteMap) {
+        const h = rows.length;
+        const w = rows[0].length;
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext("2d");
+        for (let y = 0; y < h; y++) {
+          const line = rows[y];
+          for (let x = 0; x < w; x++) {
+            const ch = line[x];
+            if (ch !== "." && paletteMap[ch]) {
+              octx.fillStyle = paletteMap[ch];
+              octx.fillRect(x, y, 1, 1);
+            }
+          }
+        }
+        return off;
+      }
+
+      const SPRITES = {};
+      Object.keys(RAW_SPRITES).forEach(k => {
+        SPRITES[k] = compileMatrix(RAW_SPRITES[k], PALETTE);
+      });
+      SPRITES.dragon_idle_0 = compileMatrix(RAW_DRAGON_IDLE[0], PALETTE);
+      SPRITES.dragon_idle_1 = compileMatrix(RAW_DRAGON_IDLE[1], PALETTE);
+
+      // Dragão voando em DMG e em cores vibrantes para a transição final
+      SPRITES.dragon_fly_dmg_0 = compileMatrix(RAW_DRAGON_FLY[0], PALETTE);
+      SPRITES.dragon_fly_dmg_1 = compileMatrix(RAW_DRAGON_FLY[1], PALETTE);
+      const DRAGON_COLOR_PAL = {
+        "0": "#ffec27", // Barriga/olho dourado
+        "1": "#ffa300", // Asas/detalhe âmbar
+        "2": "#e63946", // Corpo vermelho-dragão
+        "3": "#2b0f1b"  // Contorno escuro
+      };
+      SPRITES.dragon_fly_col_0 = compileMatrix(RAW_DRAGON_FLY[0], DRAGON_COLOR_PAL);
+      SPRITES.dragon_fly_col_1 = compileMatrix(RAW_DRAGON_FLY[1], DRAGON_COLOR_PAL);
+
+      // ============================================================
+      // 5. AS 3 SALAS DA MASMORRA (10x9 TILES CADA)
+      // ============================================================
+      // Legenda:
+      // W=parede, T=tocha, P=pilar, D=porta_norte, S=porta_sul/escada_volta
+      // U=escada_cima, C=bau, B=braseiro_sala1, G=mago_npc, .=piso, R=tapete
+      // L=placa_runica, 1/2/3=runas_sala2, K=bau_do_7
+      // *=ceu_estrelado, M=ameia_torre, X=espaco_dragao
+      const ROOMS = {
+        room1: {
+          name: "SALA 1: ENTRADA",
+          map: [
+            "WWTWWDWTWW",
+            "W........W",
+            "W.P.B..P.W",
+            "W........W",
+            "W..G.....W",
+            "W.......CW",
+            "W.P....P.W",
+            "W........W",
+            "WWWWWWWWWW"
+          ]
+        },
+        room2: {
+          name: "SALA 2: RUNAS",
+          map: [
+            "WWTWWUWTWW",
+            "W........W",
+            "W.P..K.P.W",
+            "W........W",
+            "W..1.2.3.W",
+            "W........W",
+            "W.P.L..P.W",
+            "W........W",
+            "WWWWWSWWWW"
+          ]
+        },
+        room3: {
+          name: "SALA 3: TORRE",
+          map: [
+            "**MMMMMM**",
+            "*M..XX..M*",
+            "*M..XX..M*",
+            "*M..RR..M*",
+            "*M.PRRP.M*",
+            "*M..RR..M*",
+            "*M..RR..M*",
+            "*M......M*",
+            "**MMMSMM**"
+          ]
+        }
+      };
+
+      const SOLID_BASE = new Set(["W", "T", "P", "G", "C", "B", "L", "1", "2", "3", "K", "*", "M", "X"]);
+
+      // ============================================================
+      // 6. ESTADO DO JOGO
+      // ============================================================
+      const state = {
+        mode: "title", // "title" | "intro" | "play" | "dialog" | "d20" | "ending"
+        room: "room1",
+        transition: { active: false, alpha: 0, dir: 1, onMid: null },
+        player: {
+          tx: 4, ty: 7,
+          x: 4 * TILE, y: 7 * TILE,
+          dir: "up",
+          moving: false,
+          fromX: 4 * TILE, fromY: 7 * TILE,
+          toX: 4 * TILE, toY: 7 * TILE,
+          moveTime: 0,
+          moveDur: 0.135,
+          walkFrame: 0
+        },
+        flags: {
+          temTocha: false,
+          braseiro1Aceso: false,
+          porta1Aberta: false,
+          runasAcesas: [], // ordem esperada: ["1", "3", "2"]
+          seloQuebrado: false,
+          temSete: false
+        },
+        dialog: {
+          queue: [],
+          page: 0,
+          shownChars: 0,
+          charTimer: 0,
+          charSpeed: 0.025,
+          done: false,
+          onDone: null
+        },
+        d20: {
+          phase: "ready", // "ready" | "rolling" | "result"
+          timer: 0,
+          displayNum: 20,
+          tickTimer: 0
+        },
+        intro: {
+          timer: 0,
+          step: 0
+        },
+        ending: {
+          timer: 0,
+          colorBlend: 0,
+          dragonX: -36,
+          dragonY: 54,
+          cityScroll: 0,
+          fireworks: [],
+          fwSpawnTimer: 0,
+          msgPage: 0,
+          showCard: false
+        },
+        animTimer: 0
+      };
+
+      const heldDirs = { up: false, down: false, left: false, right: false };
+
+      function resetStateForNewGame() {
+        powerLed.classList.remove("festive");
+        state.room = "room1";
+        state.player.tx = 4;
+        state.player.ty = 7;
+        state.player.x = 4 * TILE;
+        state.player.y = 7 * TILE;
+        state.player.dir = "up";
+        state.player.moving = false;
+        state.flags.temTocha = false;
+        state.flags.braseiro1Aceso = false;
+        state.flags.porta1Aberta = false;
+        state.flags.runasAcesas = [];
+        state.flags.seloQuebrado = false;
+        state.flags.temSete = false;
+        state.dialog.queue = [];
+        state.dialog.onDone = null;
+      }
+
+      function startIntro() {
+        resetStateForNewGame();
+        state.mode = "intro";
+        state.intro.timer = 0;
+        state.intro.step = 0;
+        AudioSys.setBGM("dungeon");
+        AudioSys.confirm();
+      }
+
+      function startGameplayFromIntro() {
+        fadeTransition(() => {
+          state.mode = "play";
+          openDialog([
+            "O DIGITO 7 SUMIU NA\nMASMORRA! SEM ELE,\n2027 NAO COMECA.",
+            "FALE COM O MAGO E\nEXPLORE AS 3 SALAS\nATE O DRAGAO!"
+          ]);
+        });
+      }
+
+      function fadeTransition(onMid) {
+        if (state.transition.active) return;
+        state.transition.active = true;
+        state.transition.alpha = 0;
+        state.transition.dir = 1;
+        state.transition.onMid = onMid;
+      }
+
+      function changeRoom(targetRoom, tx, ty, dir) {
+        AudioSys.confirm();
+        fadeTransition(() => {
+          state.room = targetRoom;
+          state.player.tx = tx;
+          state.player.ty = ty;
+          state.player.x = tx * TILE;
+          state.player.y = ty * TILE;
+          state.player.dir = dir;
+          state.player.moving = false;
+        });
+      }
+
+      // ============================================================
+      // 7. SISTEMA DE DIÁLOGO (TYPEWRITER 8-BIT)
+      // ============================================================
+      function openDialog(pages, onDone = null) {
+        state.mode = "dialog";
+        state.dialog.queue = Array.isArray(pages) ? pages : [pages];
+        state.dialog.page = 0;
+        state.dialog.shownChars = 0;
+        state.dialog.charTimer = 0;
+        state.dialog.done = false;
+        state.dialog.onDone = onDone;
+      }
+
+      function advanceDialog() {
+        const text = state.dialog.queue[state.dialog.page] || "";
+        if (!state.dialog.done) {
+          state.dialog.shownChars = text.length;
+          state.dialog.done = true;
+          AudioSys.blip();
+          return;
+        }
+        if (state.dialog.page < state.dialog.queue.length - 1) {
+          state.dialog.page++;
+          state.dialog.shownChars = 0;
+          state.dialog.charTimer = 0;
+          state.dialog.done = false;
+          AudioSys.confirm();
+        } else {
+          const cb = state.dialog.onDone;
+          state.dialog.queue = [];
+          state.dialog.onDone = null;
+          state.mode = "play";
+          AudioSys.confirm();
+          if (cb) cb();
+        }
+      }
+
+      // ============================================================
+      // 8. INTERAÇÕES, PUZZLES E ROLAGEM DE D20
+      // ============================================================
+      function getFrontTile() {
+        let tx = state.player.tx;
+        let ty = state.player.ty;
+        if (state.player.dir === "up") ty--;
+        if (state.player.dir === "down") ty++;
+        if (state.player.dir === "left") tx--;
+        if (state.player.dir === "right") tx++;
+        return { tx, ty };
+      }
+
+      function isSolid(roomId, tx, ty) {
+        if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return true;
+        const ch = ROOMS[roomId].map[ty][tx];
+        if (SOLID_BASE.has(ch)) return true;
+        if (ch === "D" && !state.flags.porta1Aberta) return true;
+        return false;
+      }
+
+      function interact() {
+        if (state.player.moving || state.transition.active) return;
+        const { tx, ty } = getFrontTile();
+        if (tx < 0 || tx >= COLS || ty < 0 || ty >= ROWS) return;
+        const tile = ROOMS[state.room].map[ty][tx];
+
+        // --- SALA 1 ---
+        if (state.room === "room1") {
+          if (tile === "G") {
+            AudioSys.confirm();
+            if (!state.flags.temTocha) {
+              openDialog([
+                "MAGO: SAUDE, HEROI!\nO DRAGAO ESPERA NO\nTOPO DA TORRE.",
+                "MAGO: PEGUE A CHAMA\nNO BAU A DIREITA E\nACENDA O BRASEIRO!"
+              ]);
+            } else if (!state.flags.porta1Aberta) {
+              openDialog("MAGO: USE A CHAMA NO\nBRASEIRO PERTO DA\nPORTA TRANCADA!");
+            } else {
+              openDialog("MAGO: O CAMINHO ESTA\nABERTO! SIGA PARA A\nCAMARA DAS RUNAS.");
+            }
+          } else if (tile === "C") {
+            if (!state.flags.temTocha) {
+              state.flags.temTocha = true;
+              AudioSys.item();
+              openDialog([
+                "VOCE ABRE O BAU DE\nCARVALHO ANTIGO...",
+                "OBTEVE:\n[CHAMA ETERNA]!"
+              ]);
+            } else {
+              AudioSys.confirm();
+              openDialog("O BAU ESTA VAZIO.\nA CHAMA JA E SUA.");
+            }
+          } else if (tile === "B") {
+            if (!state.flags.temTocha) {
+              AudioSys.locked();
+              openDialog("UM BRASEIRO APAGADO.\nPRECISO DE FOGO PARA\nACENDE-LO.");
+            } else if (!state.flags.braseiro1Aceso) {
+              state.flags.braseiro1Aceso = true;
+              state.flags.porta1Aberta = true;
+              AudioSys.ignite();
+              openDialog([
+                "VOCE ACENDE O\nBRASEIRO MAGICO!",
+                "*CLANK!* A PORTA AO\nNORTE SE DESTRANCOU!"
+              ]);
+            } else {
+              AudioSys.confirm();
+              openDialog("A CHAMA ARDE FORTE.\nA PORTA ESTA ABERTA.");
+            }
+          } else if (tile === "D" && !state.flags.porta1Aberta) {
+            AudioSys.locked();
+            openDialog("PORTA SELADA!\nTALVEZ O BRASEIRO\nABRA ESTA PASSAGEM.");
+          }
+          return;
+        }
+
+        // --- SALA 2 ---
+        if (state.room === "room2") {
+          if (tile === "L") {
+            AudioSys.confirm();
+            openDialog([
+              "PLACA RUNICA ANTIGA:\n\"ACENDA OS 3 ALTARES\nNA ORDEM DO TEMPO:",
+              "1. OESTE (ESQUERDA)\n2. LESTE (DIREITA)\n3. CENTRO DO SALAO.\""
+            ]);
+          } else if (tile === "1" || tile === "2" || tile === "3") {
+            if (state.flags.seloQuebrado) {
+              AudioSys.confirm();
+              openDialog("TODAS AS RUNAS JA\nBRILHAM EM HARMONIA.");
+              return;
+            }
+            const expected = ["1", "3", "2"];
+            if (state.flags.runasAcesas.includes(tile)) {
+              AudioSys.blip();
+              openDialog("ESTE ALTAR JA ESTA\nACESO.");
+              return;
+            }
+            const nextExpected = expected[state.flags.runasAcesas.length];
+            if (tile === nextExpected) {
+              state.flags.runasAcesas.push(tile);
+              AudioSys.rune(state.flags.runasAcesas.length - 1);
+              if (state.flags.runasAcesas.length === 3) {
+                state.flags.seloQuebrado = true;
+                AudioSys.item();
+                openDialog([
+                  "OS 3 ALTARES BRILHAM\nEM PERFEITA ORDEM!",
+                  "O SELO DO BAU AO\nNORTE ENFRAQUECEU!"
+                ]);
+              } else {
+                const nomes = { "1": "OESTE", "2": "CENTRO", "3": "LESTE" };
+                openDialog("ALTAR " + nomes[tile] + " ACESO!\n(" + state.flags.runasAcesas.length + "/3)");
+              }
+            } else {
+              state.flags.runasAcesas = [];
+              AudioSys.locked();
+              openDialog([
+                "ORDEM ERRADA! AS\nCHAMAS SE APAGARAM.",
+                "DICA: LEIA A PLACA\nNO CENTRO DA SALA."
+              ]);
+            }
+          } else if (tile === "K") {
+            if (!state.flags.seloQuebrado) {
+              AudioSys.locked();
+              openDialog("BAU PROTEGIDO POR\nMAGIA! ACENDA OS 3\nALTARES NA ORDEM.");
+            } else if (!state.flags.temSete) {
+              AudioSys.confirm();
+              openDialog([
+                "UM ULTIMO FEITICO\nGUARDA O TESOURO!",
+                "TESTE DE DESTINO:\nROLE O D20 PARA\nABRIR O BAU!"
+              ], () => {
+                startD20Event();
+              });
+            } else {
+              AudioSys.confirm();
+              openDialog("O BAU JA FOI ABERTO.\nLEVE O 7 AO DRAGAO!");
+            }
+          }
+          return;
+        }
+
+        // --- SALA 3 (TORRE DO DRAGÃO) ---
+        if (state.room === "room3") {
+          if (tile === "X") {
+            if (!state.flags.temSete) {
+              AudioSys.dragonRoar();
+              openDialog([
+                "DRAGAO: O TEMPO\nTRAVOU EM 2026!",
+                "DRAGAO: RECUPERE O\nDIGITO 7 NA CAMARA\nDAS RUNAS ABAIXO!"
+              ]);
+            } else {
+              AudioSys.dragonRoar();
+              openDialog([
+                "DRAGAO: VOCE ACHOU O\nLENDARIO DIGITO 7!",
+                "DRAGAO: AGORA POSSO\nTRAZER O NOVO ANO\nPARA A CIDADE!"
+              ], () => {
+                startEndingCutscene();
+              });
+            }
+          }
+        }
+      }
+
+      function showInventory() {
+        const items = [];
+        if (state.flags.temTocha) items.push("- CHAMA ETERNA");
+        if (state.flags.seloQuebrado) items.push("- BENCAO DAS RUNAS");
+        if (state.flags.temSete) items.push("- DIGITO [7]");
+        AudioSys.confirm();
+        if (items.length === 0) {
+          openDialog("MOCHILA DO HEROI:\n(VAZIA NO MOMENTO)");
+        } else {
+          openDialog("MOCHILA DO HEROI:\n" + items.join("\n"));
+        }
+      }
+
+      // --- EVENTO D20 (D&D) ---
+      function startD20Event() {
+        state.mode = "d20";
+        state.d20.phase = "ready";
+        state.d20.timer = 0;
+        state.d20.displayNum = 20;
+        state.d20.tickTimer = 0;
+      }
+
+      function triggerD20Roll() {
+        if (state.d20.phase === "ready") {
+          state.d20.phase = "rolling";
+          state.d20.timer = 0;
+          state.d20.tickTimer = 0;
+          AudioSys.diceTick();
+        } else if (state.d20.phase === "result") {
+          state.flags.temSete = true;
+          AudioSys.item();
+          openDialog([
+            "20 NATURAL! O SELO\nARCANO SE DESFAZ!",
+            "VOCE OBTEVE:\n[DIGITO 7]!",
+            "SUBA A ESCADA ATE O\nTOPO DA TORRE!"
+          ]);
+        }
+      }
+
+      // ============================================================
+      // 9. ANIMAÇÃO FINAL (TRANSIÇÃO PARA CORES + CIDADE + FOGOS)
+      // ============================================================
+      const RPG_MESSAGES = [
+        RECIPIENT
+          ? ["FELIZ 2027, " + RECIPIENT + "!", "QUE O NOVO ANO RENDA", "MUITO XP E TESOUROS!"]
+          : ["FELIZ 2027!", "QUE O NOVO ANO RENDA", "MUITO XP E TESOUROS!"],
+        ["SAUDE NO HP MAXIMO,", "NOVAS AVENTURAS E", "ALIADOS NA PARTY!"],
+        ["QUE CADA DESAFIO DE", "2027 SEJA UM 20", "CRITICO NATURAL!"]
+      ];
+
+      function startEndingCutscene() {
+        fadeTransition(() => {
+          state.mode = "ending";
+          state.ending.timer = 0;
+          state.ending.colorBlend = 0;
+          state.ending.dragonX = -38;
+          state.ending.dragonY = 42;
+          state.ending.cityScroll = 0;
+          state.ending.fireworks = [];
+          state.ending.fwSpawnTimer = 0.2;
+          state.ending.msgPage = 0;
+          state.ending.showCard = false;
+          AudioSys.setBGM("finale");
+          AudioSys.dragonRoar();
+        });
+      }
+
+      function spawnFirework(x, y) {
+        const colors = ["#ff004d", "#ffec27", "#29adff", "#00e436", "#ff77a8", "#ffa300"];
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const particles = [];
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + (Math.random() * 0.25);
+          const spd = 16 + Math.random() * 24;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            life: 0.9 + Math.random() * 0.45,
+            maxLife: 1.35,
+            color
+          });
+        }
+        state.ending.fireworks.push({ particles });
+        AudioSys.firework();
+      }
+
+      // ============================================================
+      // 10. MOVIMENTAÇÃO EM GRADE E PORTAS
+      // ============================================================
+      function tryMove(dir) {
+        if (state.mode !== "play" || state.player.moving || state.transition.active) return;
+        state.player.dir = dir;
+        const { tx, ty } = getFrontTile();
+        if (isSolid(state.room, tx, ty)) return;
+
+        state.player.moving = true;
+        state.player.moveTime = 0;
+        state.player.fromX = state.player.x;
+        state.player.fromY = state.player.y;
+        state.player.toX = tx * TILE;
+        state.player.toY = ty * TILE;
+        state.player.tx = tx;
+        state.player.ty = ty;
+        state.player.walkFrame = 1 - state.player.walkFrame;
+        AudioSys.step();
+      }
+
+      function checkRoomPortal() {
+        const tile = ROOMS[state.room].map[state.player.ty][state.player.tx];
+        if (state.room === "room1" && tile === "D" && state.flags.porta1Aberta) {
+          changeRoom("room2", 5, 7, "up");
+        } else if (state.room === "room2" && tile === "S") {
+          changeRoom("room1", 5, 1, "down");
+        } else if (state.room === "room2" && tile === "U") {
+          changeRoom("room3", 5, 7, "up");
+        } else if (state.room === "room3" && tile === "S") {
+          changeRoom("room2", 5, 1, "down");
+        }
+      }
+
+      // ============================================================
+      // 11. ENTRADAS: TECLADO E CONTROLES TOUCH
+      // ============================================================
+      function handleAction(key) {
+        AudioSys.init();
+        if (state.transition.active) return;
+
+        if (state.mode === "title") {
+          if (key === "a" || key === "start") startIntro();
+          return;
+        }
+
+        if (state.mode === "intro") {
+          if (key === "a" || key === "start" || key === "b") {
+            if (state.intro.step < 2) {
+              state.intro.step++;
+              AudioSys.confirm();
+            } else {
+              startGameplayFromIntro();
+            }
+          }
+          return;
+        }
+
+        if (state.mode === "dialog") {
+          if (key === "a" || key === "b") advanceDialog();
+          return;
+        }
+
+        if (state.mode === "d20") {
+          if (key === "a" || key === "start") triggerD20Roll();
+          return;
+        }
+
+        if (state.mode === "ending") {
+          if (state.ending.showCard) {
+            if (key === "a" || key === "b") {
+              state.ending.msgPage = (state.ending.msgPage + 1) % RPG_MESSAGES.length;
+              AudioSys.confirm();
+            } else if (key === "start") {
+              fadeTransition(() => {
+                powerLed.classList.remove("festive");
+                state.mode = "title";
+                AudioSys.setBGM("none");
+              });
+            }
+          } else if (key === "a" && state.ending.timer > 2.5) {
+            state.ending.timer = 7.8;
+          }
+          return;
+        }
+
+        // Modo "play"
+        if (key === "a") interact();
+        else if (key === "select") showInventory();
+        else if (key === "start") {
+          AudioSys.confirm();
+          openDialog("DRAGON BOY 2027\nOBJETIVO: LEVE O 7\nATE O DRAGAO!");
+        }
+      }
+
+      window.addEventListener("keydown", e => {
+        const k = e.key.toLowerCase();
+        if (["arrowup", "arrowdown", "arrowleft", "arrowright", " ", "tab"].includes(k)) {
+          e.preventDefault();
+        }
+        AudioSys.init();
+
+        if (k === "arrowup" || k === "w")    { heldDirs.up = true; tryMove("up"); }
+        else if (k === "arrowdown" || k === "s")  { heldDirs.down = true; tryMove("down"); }
+        else if (k === "arrowleft" || k === "a")  { heldDirs.left = true; tryMove("left"); }
+        else if (k === "arrowright" || k === "d") { heldDirs.right = true; tryMove("right"); }
+        else if (k === "z" || k === " " || k === "enter") handleAction("a");
+        else if (k === "x" || k === "escape") handleAction("b");
+        else if (k === "i" || k === "tab") handleAction("select");
+        else if (k === "r") handleAction("start");
+      });
+
+      window.addEventListener("keyup", e => {
+        const k = e.key.toLowerCase();
+        if (k === "arrowup" || k === "w") heldDirs.up = false;
+        if (k === "arrowdown" || k === "s") heldDirs.down = false;
+        if (k === "arrowleft" || k === "a") heldDirs.left = false;
+        if (k === "arrowright" || k === "d") heldDirs.right = false;
+      });
+
+      document.querySelectorAll("[data-key]").forEach(btn => {
+        const key = btn.getAttribute("data-key");
+        const isDir = ["up", "down", "left", "right"].includes(key);
+
+        const press = e => {
+          e.preventDefault();
+          btn.classList.add("active");
+          AudioSys.init();
+          if (isDir) {
+            heldDirs[key] = true;
+            tryMove(key);
+          } else {
+            handleAction(key);
+          }
+        };
+
+        const release = e => {
+          e.preventDefault();
+          btn.classList.remove("active");
+          AudioSys.init();
+          if (isDir) heldDirs[key] = false;
+        };
+
+        btn.addEventListener("mousedown", press);
+        btn.addEventListener("mouseup", release);
+        btn.addEventListener("mouseleave", release);
+        btn.addEventListener("touchstart", press, { passive: false });
+        btn.addEventListener("touchend", release, { passive: false });
+        btn.addEventListener("touchcancel", release, { passive: false });
+      });
+
+      // Garante desbloqueio de áudio no iOS Safari em qualquer toque/clique na página
+      ["touchstart", "touchend", "pointerup", "click"].forEach(evt => {
+        window.addEventListener(evt, () => AudioSys.init(), { capture: true, passive: true });
+      });
+
+      // ============================================================
+      // 12. UPDATE LOOP
+      // ============================================================
+      function update(dt) {
+        state.animTimer += dt;
+        AudioSys.updateBGM(dt);
+
+        // Transição fade entre salas/cenas
+        if (state.transition.active) {
+          state.transition.alpha += state.transition.dir * dt * 4.2;
+          if (state.transition.dir === 1 && state.transition.alpha >= 1) {
+            state.transition.alpha = 1;
+            if (state.transition.onMid) {
+              const fn = state.transition.onMid;
+              state.transition.onMid = null;
+              fn();
+            }
+            state.transition.dir = -1;
+          } else if (state.transition.dir === -1 && state.transition.alpha <= 0) {
+            state.transition.alpha = 0;
+            state.transition.active = false;
+          }
+        }
+
+        if (state.mode === "intro") {
+          state.intro.timer += dt;
+          if (state.intro.step === 0 && state.intro.timer > 2.4) state.intro.step = 1;
+          if (state.intro.step === 1 && state.intro.timer > 5.0) state.intro.step = 2;
+        } else if (state.mode === "play") {
+          if (state.player.moving) {
+            state.player.moveTime += dt;
+            const t = Math.min(1, state.player.moveTime / state.player.moveDur);
+            state.player.x = Math.round(state.player.fromX + (state.player.toX - state.player.fromX) * t);
+            state.player.y = Math.round(state.player.fromY + (state.player.toY - state.player.fromY) * t);
+            if (t >= 1) {
+              state.player.moving = false;
+              state.player.x = state.player.toX;
+              state.player.y = state.player.toY;
+              checkRoomPortal();
+            }
+          } else if (!state.transition.active) {
+            if (heldDirs.up) tryMove("up");
+            else if (heldDirs.down) tryMove("down");
+            else if (heldDirs.left) tryMove("left");
+            else if (heldDirs.right) tryMove("right");
+          }
+        } else if (state.mode === "dialog") {
+          const text = state.dialog.queue[state.dialog.page] || "";
+          if (!state.dialog.done) {
+            state.dialog.charTimer += dt;
+            while (state.dialog.charTimer >= state.dialog.charSpeed && !state.dialog.done) {
+              state.dialog.charTimer -= state.dialog.charSpeed;
+              state.dialog.shownChars++;
+              const ch = text[state.dialog.shownChars - 1];
+              if (ch && ch !== " " && ch !== "\n") AudioSys.blip();
+              if (state.dialog.shownChars >= text.length) state.dialog.done = true;
+            }
+          }
+        } else if (state.mode === "d20") {
+          if (state.d20.phase === "rolling") {
+            state.d20.timer += dt;
+            state.d20.tickTimer += dt;
+            const tickRate = state.d20.timer < 1.0 ? 0.06 : 0.13;
+            if (state.d20.tickTimer >= tickRate) {
+              state.d20.tickTimer = 0;
+              state.d20.displayNum = 1 + Math.floor(Math.random() * 19);
+              AudioSys.diceTick();
+            }
+            if (state.d20.timer >= 1.55) {
+              state.d20.phase = "result";
+              state.d20.displayNum = 20;
+              AudioSys.crit20();
+            }
+          }
+        } else if (state.mode === "ending") {
+          const e = state.ending;
+          e.timer += dt;
+          e.cityScroll += dt * 18;
+
+          // Transição suave de verde DMG para cores vibrantes entre t=1.8s e t=4.2s
+          e.colorBlend = Math.max(0, Math.min(1, (e.timer - 1.8) / 2.4));
+          if (e.colorBlend > 0.6) powerLed.classList.add("festive");
+
+          // Voo do dragão cruzando o céu da cidade
+          if (e.timer < 7.2) {
+            e.dragonX = -36 + (e.timer / 7.2) * (CANVAS_W + 84);
+            e.dragonY = 38 + Math.sin(e.timer * 3.8) * 6;
+          } else {
+            // Depois do voo, dragão paira discretamente no topo
+            e.dragonX = 64 + Math.sin(e.timer * 1.4) * 14;
+            e.dragonY = 18 + Math.sin(e.timer * 3.2) * 3;
+          }
+
+          // Fogos de artifício começam quando as cores entram
+          if (e.timer > 3.2) {
+            e.fwSpawnTimer -= dt;
+            if (e.fwSpawnTimer <= 0) {
+              spawnFirework(22 + Math.random() * 116, 14 + Math.random() * 44);
+              e.fwSpawnTimer = e.showCard ? 1.15 : 0.65;
+            }
+          }
+
+          if (e.timer >= 7.6) {
+            e.showCard = true;
+          }
+
+          // Atualiza partículas dos fogos
+          for (let i = e.fireworks.length - 1; i >= 0; i--) {
+            const fw = e.fireworks[i];
+            let alive = false;
+            fw.particles.forEach(p => {
+              p.x += p.vx * dt;
+              p.y += p.vy * dt;
+              p.vy += 18 * dt;
+              p.life -= dt;
+              if (p.life > 0) alive = true;
+            });
+            if (!alive) e.fireworks.splice(i, 1);
+          }
+        }
+      }
+
+      // ============================================================
+      // 13. HELPERS DE COR E RENDERIZAÇÃO
+      // ============================================================
+      function hexToRgb(hex) {
+        const n = parseInt(hex.slice(1), 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+
+      function lerpHex(hexA, hexB, t) {
+        const a = hexToRgb(hexA);
+        const b = hexToRgb(hexB);
+        const r = Math.round(a[0] + (b[0] - a[0]) * t);
+        const g = Math.round(a[1] + (b[1] - a[1]) * t);
+        const bl = Math.round(a[2] + (b[2] - a[2]) * t);
+        return "rgb(" + r + "," + g + "," + bl + ")";
+      }
+
+      function drawRetroBox(bx, by, bw, bh, bg = PALETTE["0"], fg = PALETTE["3"]) {
+        ctx.fillStyle = fg;
+        ctx.fillRect(bx, by, bw, bh);
+        ctx.fillStyle = bg;
+        ctx.fillRect(bx + 1, by + 1, bw - 2, bh - 2);
+        ctx.fillStyle = fg;
+        ctx.fillRect(bx + 2, by + 2, bw - 4, bh - 4);
+        ctx.fillStyle = bg;
+        ctx.fillRect(bx + 3, by + 3, bw - 6, bh - 6);
+      }
+
+      // --- TELA DE TÍTULO ---
+      function drawTitleScreen() {
+        ctx.fillStyle = PALETTE["3"];
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+        drawRetroBox(4, 4, CANVAS_W - 8, CANVAS_H - 8);
+
+        // Dragão animado no topo
+        const dFrame = Math.floor(state.animTimer * 2.5) % 2;
+        ctx.drawImage(dFrame ? SPRITES.dragon_idle_1 : SPRITES.dragon_idle_0, 64, 14);
+
+        // Pequeno brilho "7" ao lado
+        if (Math.floor(state.animTimer * 3) % 2 === 0) {
+          drawPixelText("*", 52, 22, PALETTE["2"]);
+          drawPixelText("*", 104, 22, PALETTE["2"]);
+        }
+
+        drawPixelText("DRAGON BOY", CANVAS_W / 2, 46, PALETTE["3"], 2, "center");
+        drawPixelText("2027", CANVAS_W / 2, 66, PALETTE["2"], 2, "center");
+
+        drawPixelText("A LENDA DO ANO NOVO", CANVAS_W / 2, 88, PALETTE["3"], 1, "center");
+
+        if (Math.floor(state.animTimer * 2.2) % 2 === 0) {
+          drawPixelText("APERTE A OU START", CANVAS_W / 2, 112, PALETTE["3"], 1, "center");
+        }
+        drawPixelText("3 SALAS - D&D 8-BIT", CANVAS_W / 2, 127, PALETTE["2"], 1, "center");
+      }
+
+      // --- ANIMAÇÃO INICIAL (INTRO) ---
+      function drawIntroScreen() {
+        ctx.fillStyle = PALETTE["3"];
+        ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+        // Estrelas piscando no céu
+        const stars = [[14,14],[34,26],[62,12],[98,18],[128,14],[144,32],[24,46],[136,48]];
+        stars.forEach(([sx, sy], i) => {
+          ctx.fillStyle = (Math.floor(state.animTimer * 3 + i) % 2 === 0) ? PALETTE["0"] : PALETTE["2"];
+          ctx.fillRect(sx, sy, 2, 2);
+        });
+
+        // Silhueta da torre no centro
+        ctx.fillStyle = PALETTE["2"];
+        ctx.fillRect(58, 58, 44, 34);
+        ctx.fillStyle = PALETTE["1"];
+        ctx.fillRect(62, 62, 36, 26);
+
+        // Dragão no topo da torre
+        const dFrame = Math.floor(state.animTimer * 3) % 2;
+        ctx.drawImage(dFrame ? SPRITES.dragon_idle_1 : SPRITES.dragon_idle_0, 64, 34);
+
+        // Número 2026 / 202? no céu
+        if (state.intro.step === 0) {
+          drawPixelText("2026", CANVAS_W / 2, 12, PALETTE["0"], 2, "center");
+        } else if (state.intro.step === 1) {
+          drawPixelText("202?", CANVAS_W / 2, 12, PALETTE["0"], 2, "center");
+          // O "7" caindo rumo à masmorra
+          const fallY = Math.min(82, 16 + (state.intro.timer - 2.4) * 32);
+          ctx.drawImage(SPRITES.item_7, 108, Math.round(fallY));
+        } else {
+          drawPixelText("202?", CANVAS_W / 2, 12, PALETTE["1"], 2, "center");
+        }
+
+        // Caixa de narrativa inferior
+        drawRetroBox(4, 92, CANVAS_W - 8, 48);
+        const captions = [
+          ["NOITE DE VIRADA...", "O DRAGAO PREPARA", "A CHEGADA DE 2027."],
+          ["MAS O DIGITO 7 SE", "PERDEU NAS SALAS", "DA MASMORRA!"],
+          ["HEROI, AJUDE O", "DRAGAO A VIRAR O", "ANO! (APERTE A)"]
+        ];
+        const lines = captions[state.intro.step] || captions[2];
+        lines.forEach((ln, idx) => {
+          drawPixelText(ln, 11, 100 + idx * 11, PALETTE["3"], 1, "left");
+        });
+
+        if (Math.floor(state.animTimer * 3) % 2 === 0) {
+          drawPixelText(">", 146, 127, PALETTE["3"], 1, "left");
+        }
+      }
+
+      // --- MAPA, JOGADOR E HUD ---
+      function drawMap() {
+        const map = ROOMS[state.room].map;
+        const anim2 = Math.floor(state.animTimer * 4) % 2;
+
+        for (let y = 0; y < ROWS; y++) {
+          for (let x = 0; x < COLS; x++) {
+            const px = x * TILE;
+            const py = y * TILE;
+            const ch = map[y][x];
+
+            // Fundo base
+            if (ch === "*") {
+              ctx.drawImage(anim2 ? SPRITES.star_sky_1 : SPRITES.star_sky_0, px, py);
+              continue;
+            }
+            if (ch === "R") ctx.drawImage(SPRITES.carpet, px, py);
+            else ctx.drawImage(SPRITES.floor, px, py);
+
+            // Objetos
+            if (ch === "W") ctx.drawImage(SPRITES.wall, px, py);
+            else if (ch === "M") ctx.drawImage(SPRITES.battlement, px, py);
+            else if (ch === "T") ctx.drawImage(anim2 ? SPRITES.torch_1 : SPRITES.torch_0, px, py);
+            else if (ch === "P") ctx.drawImage(SPRITES.pillar, px, py);
+            else if (ch === "G") ctx.drawImage(SPRITES.sage, px, py);
+            else if (ch === "L") ctx.drawImage(SPRITES.tablet, px, py);
+            else if (ch === "U" || ch === "S") ctx.drawImage(SPRITES.stairs, px, py);
+            else if (ch === "D") {
+              ctx.drawImage(state.flags.porta1Aberta ? SPRITES.door_open : SPRITES.door_locked, px, py);
+            } else if (ch === "C") {
+              ctx.drawImage(state.flags.temTocha ? SPRITES.chest_open : SPRITES.chest_closed, px, py);
+            } else if (ch === "B") {
+              const spr = state.flags.braseiro1Aceso
+                ? (anim2 ? SPRITES.brazier_on_1 : SPRITES.brazier_on_0)
+                : SPRITES.brazier_off;
+              ctx.drawImage(spr, px, py);
+            } else if (ch === "1" || ch === "2" || ch === "3") {
+              const lit = state.flags.seloQuebrado || state.flags.runasAcesas.includes(ch);
+              const spr = lit
+                ? (anim2 ? SPRITES.brazier_on_1 : SPRITES.brazier_on_0)
+                : SPRITES.brazier_off;
+              ctx.drawImage(spr, px, py);
+            } else if (ch === "K") {
+              ctx.drawImage(state.flags.temSete ? SPRITES.chest_open : SPRITES.chest_closed, px, py);
+            }
+          }
+        }
+
+        // Desenha o Dragão grande na Sala 3
+        if (state.room === "room3") {
+          const dFrame = Math.floor(state.animTimer * 2.4) % 2;
+          ctx.drawImage(dFrame ? SPRITES.dragon_idle_1 : SPRITES.dragon_idle_0, 4 * TILE, 1 * TILE + 4);
+        }
+      }
+
+      function drawPlayer() {
+        const frame = state.player.moving ? state.player.walkFrame : 0;
+        const key = "player_" + state.player.dir + "_" + frame;
+        const bob = state.player.moving ? -1 : 0;
+        ctx.drawImage(SPRITES[key], state.player.x, state.player.y + bob);
+      }
+
+      function drawHUD() {
+        ctx.fillStyle = PALETTE["3"];
+        ctx.fillRect(0, 0, CANVAS_W, 11);
+        const roomShort = state.room === "room1" ? "SALA 1" : (state.room === "room2" ? "SALA 2" : "TORRE");
+        drawPixelText(roomShort, 3, 2, PALETTE["0"], 1, "left");
+
+        const status = state.flags.temSete
+          ? "ITEM:[7]"
+          : (state.flags.temTocha ? "CHAMA:OK" : "BUSQUE O 7");
+        drawPixelText(status, CANVAS_W - 3, 2, PALETTE["0"], 1, "right");
+      }
+
+      function drawDialogBox() {
+        drawRetroBox(4, 92, CANVAS_W - 8, 48);
+        const fullText = state.dialog.queue[state.dialog.page] || "";
+        const visible = fullText.slice(0, state.dialog.shownChars);
+        const lines = visible.split("\n");
+        lines.forEach((line, idx) => {
+          drawPixelText(line, 10, 99 + idx * 11, PALETTE["3"], 1, "left");
+        });
+
+        if (state.dialog.done && Math.floor(state.animTimer * 3) % 2 === 0) {
+          drawPixelText(">", 146, 128, PALETTE["3"], 1, "left");
+        }
+      }
+
+      // --- OVERLAY DE ROLAGEM D20 ---
+      function drawD20Overlay() {
+        drawRetroBox(18, 22, CANVAS_W - 36, 100);
+        drawPixelText("TESTE DE D20", CANVAS_W / 2, 30, PALETTE["3"], 1, "center");
+
+        // Forma octogonal/icosaedro do dado
+        const cx = CANVAS_W / 2;
+        const cy = 66;
+        const shakeX = state.d20.phase === "rolling" ? Math.round((Math.random() - 0.5) * 4) : 0;
+        const shakeY = state.d20.phase === "rolling" ? Math.round((Math.random() - 0.5) * 4) : 0;
+
+        ctx.fillStyle = PALETTE["3"];
+        ctx.fillRect(cx - 18 + shakeX, cy - 16 + shakeY, 36, 32);
+        ctx.fillStyle = state.d20.phase === "result" ? PALETTE["0"] : PALETTE["1"];
+        ctx.fillRect(cx - 16 + shakeX, cy - 14 + shakeY, 32, 28);
+        ctx.fillStyle = PALETTE["3"];
+        ctx.fillRect(cx - 14 + shakeX, cy - 12 + shakeY, 28, 24);
+        ctx.fillStyle = PALETTE["0"];
+        ctx.fillRect(cx - 12 + shakeX, cy - 10 + shakeY, 24, 20);
+
+        drawPixelText(String(state.d20.displayNum), cx + shakeX, cy - 6 + shakeY, PALETTE["3"], 2, "center");
+
+        if (state.d20.phase === "ready") {
+          if (Math.floor(state.animTimer * 3) % 2 === 0) {
+            drawPixelText("APERTE A: ROLAR!", CANVAS_W / 2, 98, PALETTE["3"], 1, "center");
+          }
+        } else if (state.d20.phase === "rolling") {
+          drawPixelText("ROLANDO...", CANVAS_W / 2, 98, PALETTE["2"], 1, "center");
+        } else {
+          drawPixelText("CRITICO NATURAL!", CANVAS_W / 2, 94, PALETTE["3"], 1, "center");
+          if (Math.floor(state.animTimer * 3) % 2 === 0) {
+            drawPixelText("APERTE A", CANVAS_W / 2, 106, PALETTE["2"], 1, "center");
+          }
+        }
+      }
+
+      // --- CENA FINAL: CIDADE ILUMINADA + TRANSIÇÃO DE CORES + DRAGÃO + FOGOS ---
+      const CITY_BUILDINGS = [
+        { x: 0,   w: 18, h: 42, wins: [1,0,1,1,0,1] },
+        { x: 20,  w: 22, h: 58, wins: [1,1,0,1,1,0,1,1] },
+        { x: 44,  w: 16, h: 36, wins: [0,1,1,0,1,0] },
+        { x: 62,  w: 26, h: 66, wins: [1,0,1,1,1,0,1,1,0,1] },
+        { x: 90,  w: 18, h: 46, wins: [1,1,0,1,0,1] },
+        { x: 110, w: 24, h: 54, wins: [0,1,1,1,0,1,1,0] },
+        { x: 136, w: 24, h: 40, wins: [1,0,1,1,1,0] }
+      ];
+
+      function drawEndingScreen() {
+        const e = state.ending;
+        const t = e.colorBlend;
+
+        // Paleta interpolada de DMG-01 -> Noite Iluminada em Cores!
+        const skyTop    = lerpHex(PALETTE["3"], "#090d24", t);
+        const skyMid    = lerpHex(PALETTE["2"], "#18234d", t);
+        const bgCity    = lerpHex(PALETTE["2"], "#1d2b53", t);
+        const fgCity    = lerpHex(PALETTE["3"], "#111730", t);
+        const winGold   = lerpHex(PALETTE["0"], "#ffec27", t);
+        const winAmber  = lerpHex(PALETTE["1"], "#ffa300", t);
+        const starCol   = lerpHex(PALETTE["0"], "#ffffff", t);
+        const titleGold = lerpHex(PALETTE["0"], "#ffec27", t);
+        const titleShad = lerpHex(PALETTE["3"], "#7e2553", t);
+
+        // Céu em gradiente de faixas retrô
+        ctx.fillStyle = skyTop;
+        ctx.fillRect(0, 0, CANVAS_W, 74);
+        ctx.fillStyle = skyMid;
+        ctx.fillRect(0, 74, CANVAS_W, 70);
+
+        // Estrelas no céu
+        for (let i = 0; i < 18; i++) {
+          const sx = (i * 29 + 7) % CANVAS_W;
+          const sy = (i * 13 + 5) % 66;
+          if ((Math.floor(state.animTimer * 3 + i) % 3) !== 0) {
+            ctx.fillStyle = starCol;
+            ctx.fillRect(sx, sy, 1, 1);
+          }
+        }
+
+        // Fogos de artifício
+        e.fireworks.forEach(fw => {
+          fw.particles.forEach(p => {
+            if (p.life > 0) {
+              ctx.fillStyle = t > 0.35 ? p.color : PALETTE["0"];
+              ctx.fillRect(Math.round(p.x), Math.round(p.y), 2, 2);
+            }
+          });
+        });
+
+        // Camada de fundo da cidade (parallax lento)
+        const scrollSlow = Math.floor(e.cityScroll * 0.45) % CANVAS_W;
+        ctx.fillStyle = bgCity;
+        for (let rep = 0; rep < 2; rep++) {
+          CITY_BUILDINGS.forEach(b => {
+            const bx = b.x - scrollSlow + rep * CANVAS_W;
+            ctx.fillRect(bx, CANVAS_H - b.h - 14, b.w + 2, b.h + 14);
+          });
+        }
+
+        // Camada frontal da cidade iluminada (parallax mais rápido)
+        const scrollFast = Math.floor(e.cityScroll) % CANVAS_W;
+        for (let rep = 0; rep < 2; rep++) {
+          CITY_BUILDINGS.forEach((b, bi) => {
+            const bx = b.x - scrollFast + rep * CANVAS_W;
+            const by = CANVAS_H - b.h;
+            ctx.fillStyle = fgCity;
+            ctx.fillRect(bx, by, b.w, b.h);
+
+            // Janelas acesas
+            let wi = 0;
+            for (let wy = by + 4; wy < CANVAS_H - 6; wy += 6) {
+              for (let wx = bx + 3; wx < bx + b.w - 4; wx += 5) {
+                if (b.wins[wi % b.wins.length]) {
+                  ctx.fillStyle = ((wi + bi) % 3 === 0) ? winAmber : winGold;
+                  ctx.fillRect(wx, wy, 2, 3);
+                }
+                wi++;
+              }
+            }
+          });
+        }
+
+        // Dragão voando (faz crossfade de DMG para Colorido!)
+        const fIdx = Math.floor(state.animTimer * 6) % 2;
+        const dmgDragon = fIdx ? SPRITES.dragon_fly_dmg_1 : SPRITES.dragon_fly_dmg_0;
+        const colDragon = fIdx ? SPRITES.dragon_fly_col_1 : SPRITES.dragon_fly_col_0;
+        const dx = Math.round(e.dragonX);
+        const dy = Math.round(e.dragonY);
+
+        ctx.drawImage(dmgDragon, dx, dy);
+        if (t > 0) {
+          ctx.save();
+          ctx.globalAlpha = t;
+          ctx.drawImage(colDragon, dx, dy);
+          ctx.restore();
+        }
+
+        // Dígito "7" brilhando carregado pelo Dragão durante o voo
+        if (e.timer < 6.5) {
+          const glowCol = t > 0.5 ? "#ffec27" : PALETTE["0"];
+          drawPixelText("7", dx + 13, dy + 15, glowCol, 1, "left");
+        }
+
+        // Título "FELIZ 2027!" surgindo no céu
+        if (e.timer > 3.6) {
+          const titleY = e.showCard ? 46 : 24;
+          drawPixelText("FELIZ 2027!", CANVAS_W / 2 + 1, titleY + 1, titleShad, 2, "center");
+          drawPixelText("FELIZ 2027!", CANVAS_W / 2, titleY, titleGold, 2, "center");
+        }
+
+        // Cartão final com mensagem RPG
+        if (e.showCard) {
+          const cardBg = "#12172e";
+          const cardBorder = "#ffec27";
+          const cardText = "#f4f4f8";
+          drawRetroBox(6, 70, CANVAS_W - 12, 68, cardBg, cardBorder);
+
+          const lines = RPG_MESSAGES[e.msgPage];
+          lines.forEach((ln, idx) => {
+            drawPixelText(ln, CANVAS_W / 2, 79 + idx * 12, idx === 0 && e.msgPage === 0 ? "#ffec27" : cardText, 1, "center");
+          });
+
+          const pageInd = (e.msgPage + 1) + "/" + RPG_MESSAGES.length;
+          drawPixelText("A:PROX (" + pageInd + ") START:FIM", CANVAS_W / 2, 123, "#29adff", 1, "center");
+        }
+      }
+
+      // ============================================================
+      // 14. RENDER PRINCIPAL
+      // ============================================================
+      function render() {
+        if (state.mode === "title") {
+          drawTitleScreen();
+        } else if (state.mode === "intro") {
+          drawIntroScreen();
+        } else if (state.mode === "ending") {
+          drawEndingScreen();
+        } else {
+          drawMap();
+          drawPlayer();
+          drawHUD();
+          if (state.mode === "dialog") drawDialogBox();
+          if (state.mode === "d20") drawD20Overlay();
+        }
+
+        // Overlay de transição fade
+        if (state.transition.active && state.transition.alpha > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, state.transition.alpha);
+          ctx.fillStyle = PALETTE["3"];
+          ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+          ctx.restore();
+        }
+      }
+
+      let lastTime = 0;
+      function loop(ts) {
+        if (!lastTime) lastTime = ts;
+        const dt = Math.min(0.05, (ts - lastTime) / 1000);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      window.onload = function () {
+        requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>
