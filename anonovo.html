@@ -541,6 +541,7 @@
         "'": [4,4,0,0,0,0,0],
         "\"": [10,10,0,0,0,0,0],
         ">": [8,4,2,1,2,4,8],
+        "<": [2,4,8,16,8,4,2],
         "*": [0,10,4,31,4,10,0],
         "&": [12,18,20,8,21,18,13]
       };
@@ -698,6 +699,38 @@
           this.noise(0.22, 0.055, 0);
           this.tone(740 + Math.random() * 320, 0.08, "triangle", 0.03, 0.03);
         },
+        secret() {
+          const notes = [392.00, 369.99, 311.13, 220.00, 207.65, 329.63, 415.30, 523.25];
+          notes.forEach((n, i) => this.tone(n, 0.09, "square", 0.05, i * 0.085));
+        },
+        sword() {
+          this.noise(0.075, 0.055, 0);
+          this.tone(620, 0.05, "square", 0.04, 0);
+          this.tone(320, 0.06, "triangle", 0.04, 0.03);
+        },
+        bush() {
+          this.noise(0.08, 0.05, 0);
+          this.tone(240, 0.05, "triangle", 0.03, 0.01);
+        },
+        hit() {
+          this.tone(260, 0.06, "square", 0.055, 0);
+          this.tone(170, 0.08, "sawtooth", 0.045, 0.04);
+        },
+        hurt() {
+          this.tone(190, 0.08, "sawtooth", 0.06, 0);
+          this.tone(120, 0.14, "sawtooth", 0.06, 0.07);
+        },
+        heart() {
+          this.tone(587.33, 0.07, "square", 0.05, 0);
+          this.tone(880.00, 0.11, "square", 0.05, 0.065);
+        },
+        bossDefeat() {
+          this.noise(0.30, 0.07, 0);
+          this.noise(0.28, 0.06, 0.25);
+          [392.00, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((n, i) =>
+            this.tone(n, 0.14, "square", 0.055, 0.45 + i * 0.09)
+          );
+        },
 
         setBGM(mode) {
           if (this.bgmMode === mode) return;
@@ -719,6 +752,26 @@
             130.81, 0, 130.81, 0, 110.00, 0, 146.83, 0
           ];
 
+          // Tema aventuresco estilo Zelda para a Versão do Diretor
+          const OVERWORLD_LEAD = [
+            392.00, 0, 493.88, 587.33, 659.25, 0, 587.33, 493.88,
+            523.25, 587.33, 659.25, 783.99, 659.25, 0, 587.33, 0
+          ];
+          const OVERWORLD_BASS = [
+            196.00, 196.00, 246.94, 0, 261.63, 261.63, 196.00, 0,
+            220.00, 0, 196.00, 0, 146.83, 196.00, 146.83, 0
+          ];
+
+          // Tema intenso de batalha contra o Guardião de 2026
+          const BOSS_LEAD = [
+            220.00, 261.63, 329.63, 311.13, 293.66, 0, 261.63, 220.00,
+            246.94, 293.66, 349.23, 329.63, 311.13, 0, 293.66, 246.94
+          ];
+          const BOSS_BASS = [
+            110.00, 0, 110.00, 130.81, 146.83, 0, 130.81, 110.00,
+            123.47, 0, 123.47, 146.83, 164.81, 0, 146.83, 123.47
+          ];
+
           // Melodia festiva heroica para o voo e Ano Novo (16 passos)
           const FINALE_LEAD = [
             523.25, 0, 659.25, 783.99, 1046.50, 0, 783.99, 880.00,
@@ -729,16 +782,18 @@
             196.00, 0, 146.83, 0, 130.81, 0, 196.00, 0
           ];
 
-          const stepDur = this.bgmMode === "finale" ? 0.19 : 0.25;
+          const stepDur = this.bgmMode === "boss" ? 0.145 : (this.bgmMode === "finale" ? 0.19 : (this.bgmMode === "overworld" ? 0.20 : 0.25));
           this.bgmTimer += dt;
           if (this.bgmTimer >= stepDur) {
             this.bgmTimer -= stepDur;
-            const lead = this.bgmMode === "finale" ? FINALE_LEAD : DUNGEON_LEAD;
-            const bass = this.bgmMode === "finale" ? FINALE_BASS : DUNGEON_BASS;
+            let lead = DUNGEON_LEAD, bass = DUNGEON_BASS;
+            if (this.bgmMode === "finale") { lead = FINALE_LEAD; bass = FINALE_BASS; }
+            else if (this.bgmMode === "overworld") { lead = OVERWORLD_LEAD; bass = OVERWORLD_BASS; }
+            else if (this.bgmMode === "boss") { lead = BOSS_LEAD; bass = BOSS_BASS; }
             const idx = this.bgmStep % lead.length;
 
             if (lead[idx] > 0) {
-              this.tone(lead[idx], stepDur * 0.78, "square", this.bgmMode === "finale" ? 0.024 : 0.018);
+              this.tone(lead[idx], stepDur * 0.78, "square", this.bgmMode === "boss" ? 0.024 : (this.bgmMode === "finale" ? 0.024 : 0.019));
             }
             if (bass[idx] > 0) {
               this.tone(bass[idx], stepDur * 0.85, "triangle", 0.026);
@@ -1265,6 +1320,595 @@
           "................",
           "................",
           "................"
+        ],
+        // --- SPRITES EXTRAS DA VERSÃO DO DIRETOR (ESTILO ZELDA GB) ---
+        wall_cracked: [
+          "3333333333333333",
+          "3222222322222223",
+          "3221132322112223",
+          "3222332322222223",
+          "3333333333333333",
+          "3222332222232223",
+          "3212323212232123",
+          "3222322322232223",
+          "3333333333333333",
+          "3222223322222223",
+          "3211232322211223",
+          "3222322322222223",
+          "3333333333333333",
+          "2223222222222222",
+          "1133111111111111",
+          "3333333333333333"
+        ],
+        grass: [
+          "0000000000000000",
+          "0000000000000000",
+          "0010000000000000",
+          "0001000000000000",
+          "0000000000001000",
+          "0000000000010000",
+          "0000000000000000",
+          "0000000000000000",
+          "0000001000000000",
+          "0000010000000000",
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000010000",
+          "0000000000001000",
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        grass_cut: [
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000000000",
+          "0000010001000000",
+          "0000121012100000",
+          "0000010001000000",
+          "0000000100000000",
+          "0000101210100000",
+          "0001210101210000",
+          "0000100000100000",
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000000000",
+          "0000000000000000"
+        ],
+        tree: [
+          "...3333333333...",
+          "..322111111223..",
+          ".32110011001123.",
+          "3210001111000123",
+          "3211112222111123",
+          "3221121111211223",
+          "3222222112222223",
+          "3322222222222233",
+          ".33222222222233.",
+          "..333222222333..",
+          "....33222233....",
+          ".....321223.....",
+          ".....321223.....",
+          "....33222233....",
+          "...3333333333...",
+          "................"
+        ],
+        bush: [
+          "................",
+          "....33333333....",
+          "..332111111233..",
+          ".32110011001123.",
+          ".32100111100123.",
+          "3221112222111223",
+          "3211221111221123",
+          "3222112222112223",
+          "3222221111222223",
+          "3222222222222223",
+          ".32222222222223.",
+          ".33222222222233.",
+          "..332222222233..",
+          "...3333333333...",
+          "................",
+          "................"
+        ],
+        water_0: [
+          "2222222222222222",
+          "2200222222222222",
+          "2011022222222222",
+          "2222222222002222",
+          "2222222220110222",
+          "2222222222222222",
+          "2222002222222222",
+          "2220110222222222",
+          "2222222222222222",
+          "2222222222200222",
+          "2222222222011022",
+          "2200222222222222",
+          "2011022222222222",
+          "2222222222222222",
+          "2222220022222222",
+          "2222222222222222"
+        ],
+        water_1: [
+          "2222222222222222",
+          "2222002222222222",
+          "2220110222222222",
+          "2222222222220022",
+          "2222222222201102",
+          "2222222222222222",
+          "2222220022222222",
+          "2222201102222222",
+          "2222222222222222",
+          "2002222222222222",
+          "0110222222222222",
+          "2222002222222222",
+          "2220110222222222",
+          "2222222222222222",
+          "2222222200222222",
+          "2222222222222222"
+        ],
+        bridge: [
+          "3211111111111123",
+          "3210000000000123",
+          "3333333333333333",
+          "3211111111111123",
+          "3210000000000123",
+          "3333333333333333",
+          "3211111111111123",
+          "3210000000000123",
+          "3333333333333333",
+          "3211111111111123",
+          "3210000000000123",
+          "3333333333333333",
+          "3211111111111123",
+          "3210000000000123",
+          "3333333333333333",
+          "3211111111111123"
+        ],
+        rock: [
+          "................",
+          "...3333333333...",
+          "..321111111223..",
+          ".32100011122223.",
+          "3210011122222223",
+          "3211112222232223",
+          "3221222222322223",
+          "3222222223222223",
+          "3222222222222223",
+          "3222322222222223",
+          "3222232222222223",
+          ".32222222222223.",
+          ".33222222222233.",
+          "..333333333333..",
+          "................",
+          "................"
+        ],
+        gate_locked: [
+          "3333333333333333",
+          "3230323032303233",
+          "3230323032303233",
+          "3333333333333333",
+          "3230333333303233",
+          "3230320002303233",
+          "3230320302303233",
+          "3230320302303233",
+          "3230320002303233",
+          "3230333333303233",
+          "3333333333333333",
+          "3230323032303233",
+          "3230323032303233",
+          "3230323032303233",
+          "3230323032303233",
+          "3333333333333333"
+        ],
+        barrier_0: [
+          "3333333333333333",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3333333333333333"
+        ],
+        barrier_1: [
+          "3333333333333333",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3230323032303233",
+          "3032303230323033",
+          "3333333333333333"
+        ],
+        pedestal_sword: [
+          ".......33.......",
+          "......3003......",
+          "......3013......",
+          "......3013......",
+          "....33301333....",
+          "....32233223....",
+          "......3223......",
+          "......3003......",
+          ".....333333.....",
+          "...3321111233...",
+          "..321100001123..",
+          "..322222222223..",
+          ".32221111112223.",
+          ".33333333333333.",
+          "................",
+          "................"
+        ],
+        pedestal_empty: [
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................",
+          ".....333333.....",
+          "...3321111233...",
+          "..321100001123..",
+          "..322222222223..",
+          ".32221111112223.",
+          ".33333333333333.",
+          "................",
+          "................"
+        ],
+        orb_off: [
+          "................",
+          ".....333333.....",
+          "...3322222233...",
+          "..322221122223..",
+          "..322212222223..",
+          "..322222222223..",
+          "..322222222223..",
+          "...3322222233...",
+          ".....333333.....",
+          "....32222223....",
+          "...3211111123...",
+          "...3222222223...",
+          "..333333333333..",
+          "................",
+          "................",
+          "................"
+        ],
+        orb_on: [
+          "......3003......",
+          ".....330033.....",
+          "...3300000033...",
+          "..300001000003..",
+          "..300010000003..",
+          "..300000000003..",
+          "..300100001003..",
+          "...3300000033...",
+          ".....333333.....",
+          "....32222223....",
+          "...3200000023...",
+          "...3222222223...",
+          "..333333333333..",
+          "................",
+          "................",
+          "................"
+        ],
+        slime_0: [
+          "................",
+          "................",
+          "................",
+          ".....333333.....",
+          "...3322112233...",
+          "..322110011223..",
+          ".32210011112223.",
+          ".32211111112223.",
+          "3222331111332223",
+          "3222301111302223",
+          "3222221111222223",
+          "3222222222222223",
+          ".32222222222223.",
+          "..333333333333..",
+          "................",
+          "................"
+        ],
+        slime_1: [
+          "................",
+          "................",
+          "................",
+          "................",
+          "....33333333....",
+          "..332211112233..",
+          ".32210011111223.",
+          "3221101111112223",
+          "3222331111332223",
+          "3222301111302223",
+          "3222221111222223",
+          "3222222222222223",
+          "3222222222222223",
+          ".33333333333333.",
+          "................",
+          "................"
+        ],
+        bat_0: [
+          "................",
+          "................",
+          "33............33",
+          "323....33....323",
+          "3223..3223..3223",
+          "3222332222332223",
+          ".32222033022223.",
+          "..332222222233..",
+          "....33222233....",
+          "......3223......",
+          ".......33.......",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        bat_1: [
+          "................",
+          "................",
+          "................",
+          ".......33.......",
+          "......3223......",
+          "....33222233....",
+          "..332203302233..",
+          ".32222222222223.",
+          "3223..3223..3223",
+          "323....33....323",
+          "33............33",
+          "................",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        skel_0: [
+          ".....333333.....",
+          "....30000003....",
+          "...3000000003...",
+          "...3033003303...",
+          "...3033003303...",
+          "....30033003....",
+          "....33000033....",
+          ".....333333.....",
+          "...3320000233...",
+          "..303230032303..",
+          "..303200002303..",
+          "...3.322223.3...",
+          ".....303303.....",
+          "....303..303....",
+          "....333..333....",
+          "................"
+        ],
+        skel_1: [
+          ".....333333.....",
+          "....30000003....",
+          "...3000000003...",
+          "...3033003303...",
+          "...3033003303...",
+          "....30033003....",
+          "....33000033....",
+          ".....333333.....",
+          "...3320000233...",
+          "..303230032303..",
+          "..303200002303..",
+          "...3.322223.3...",
+          "....303..303....",
+          "...303....303...",
+          "...333....333...",
+          "................"
+        ],
+        sword_up: [
+          ".......33.......",
+          "......3003......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "....33301333....",
+          "....32233223....",
+          "......3223......",
+          "......3003......",
+          "......3333......",
+          "................",
+          "................"
+        ],
+        sword_down: [
+          "................",
+          "................",
+          "......3333......",
+          "......3003......",
+          "......3223......",
+          "....32233223....",
+          "....33301333....",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3013......",
+          "......3003......",
+          ".......33.......",
+          "................"
+        ],
+        sword_left: [
+          "................",
+          "................",
+          "................",
+          "................",
+          ".........33.....",
+          ".........323....",
+          ".3333333332333..",
+          "30000000003203..",
+          "31111111113203..",
+          ".3333333332333..",
+          ".........323....",
+          ".........33.....",
+          "................",
+          "................",
+          "................",
+          "................"
+        ],
+        sword_right: [
+          "................",
+          "................",
+          "................",
+          "................",
+          ".....33.........",
+          "....323.........",
+          "..3332333333333.",
+          "..30230000000003",
+          "..30231111111113",
+          "..3332333333333.",
+          "....323.........",
+          ".....33.........",
+          "................",
+          "................",
+          "................",
+          "................"
+        ]
+      };
+
+      // Chefe da Versão do Diretor: Guardião de 2026 (24x24, 2 frames)
+      const RAW_BOSS = [
+        [
+          "....33............33....",
+          "...303....3333....303...",
+          "...323..33222233..323...",
+          "....3233222222223323....",
+          "....3222222222222223....",
+          "...322233222222332223...",
+          "...322300322223003223...",
+          "...322300322223003223...",
+          "...322233222222332223...",
+          "....3222223003222223....",
+          "..33322222333322222333..",
+          ".3222332222222222332223.",
+          "322112232211112232211223",
+          "322112232210012232211223",
+          "322222232210012232222223",
+          ".3322233221111223322233.",
+          "...333.3222222223.333...",
+          ".......3222222223.......",
+          "......322322223223......",
+          "......323.3223.323......",
+          ".....333...33...333.....",
+          "........................",
+          "........................",
+          "........................"
+        ],
+        [
+          "........................",
+          "....33............33....",
+          "...303....3333....303...",
+          "...323..33222233..323...",
+          "....3233222222223323....",
+          "....3222222222222223....",
+          "...322233222222332223...",
+          "...322300322223003223...",
+          "...322300322223003223...",
+          "...322233222222332223...",
+          "....3222223003222223....",
+          ".3333222223333222223333.",
+          "322123322222222223321223",
+          "322112232211112232211223",
+          "322222232210012232222223",
+          ".3322233221001223322233.",
+          "...333.3221111223.333...",
+          ".......3222222223.......",
+          "......322322223223......",
+          ".....323..3223..323.....",
+          "....333....33....333....",
+          "........................",
+          "........................",
+          "........................"
+        ]
+      ];
+
+      // Ícones pequenos 8x8 para HUD e drops
+      const RAW_ICONS = {
+        heart_full: [
+          "........",
+          ".33..33.",
+          "30033003",
+          "30000003",
+          ".300003.",
+          "..3003..",
+          "...33...",
+          "........"
+        ],
+        heart_empty: [
+          "........",
+          ".33..33.",
+          "32233223",
+          "32222223",
+          ".322223.",
+          "..3223..",
+          "...33...",
+          "........"
+        ],
+        heart_drop: [
+          "........",
+          ".33..33.",
+          "32033023",
+          "32000023",
+          ".320023.",
+          "..3223..",
+          "...33...",
+          "........"
+        ],
+        icon_sword: [
+          "......33",
+          ".....303",
+          "....303.",
+          "..3303..",
+          "...33...",
+          "..303...",
+          ".33.....",
+          "........"
+        ],
+        icon_key: [
+          "..333...",
+          ".30203..",
+          "..333...",
+          "...30...",
+          "...303..",
+          "...30...",
+          "...303..",
+          "........"
+        ],
+        icon_crystal: [
+          "...33...",
+          "..3003..",
+          ".301003.",
+          "30110003",
+          ".300003.",
+          "..3003..",
+          "...33...",
+          "........"
         ]
       };
 
@@ -1410,12 +2054,17 @@
       };
       SPRITES.dragon_fly_col_0 = compileMatrix(RAW_DRAGON_FLY[0], DRAGON_COLOR_PAL);
       SPRITES.dragon_fly_col_1 = compileMatrix(RAW_DRAGON_FLY[1], DRAGON_COLOR_PAL);
+      SPRITES.boss_0 = compileMatrix(RAW_BOSS[0], PALETTE);
+      SPRITES.boss_1 = compileMatrix(RAW_BOSS[1], PALETTE);
+      Object.keys(RAW_ICONS).forEach(k => {
+        SPRITES[k] = compileMatrix(RAW_ICONS[k], PALETTE);
+      });
 
       // ============================================================
       // 5. AS 3 SALAS DA MASMORRA (10x9 TILES CADA)
       // ============================================================
       // Legenda:
-      // W=parede, T=tocha, P=pilar, D=porta_norte, S=porta_sul/escada_volta
+      // W=parede, H=parede_rachada(secreta!), T=tocha, P=pilar, D=porta_norte, S=porta_sul
       // U=escada_cima, C=bau, B=braseiro_sala1, G=mago_npc, .=piso, R=tapete
       // L=placa_runica, 1/2/3=runas_sala2, K=bau_do_7
       // *=ceu_estrelado, M=ameia_torre, X=espaco_dragao
@@ -1426,7 +2075,7 @@
             "WWTWWDWTWW",
             "W........W",
             "W.P.B..P.W",
-            "W........W",
+            "W........H",
             "W..G.....W",
             "W.......CW",
             "W.P....P.W",
@@ -1464,13 +2113,188 @@
         }
       };
 
-      const SOLID_BASE = new Set(["W", "T", "P", "G", "C", "B", "L", "1", "2", "3", "K", "*", "M", "X"]);
+      const SOLID_BASE = new Set(["W", "H", "T", "P", "G", "C", "B", "L", "1", "2", "3", "K", "*", "M", "X"]);
 
       // ============================================================
-      // 6. ESTADO DO JOGO
+      // 5B. VERSÃO DO DIRETOR — MUNDO CONTÍNUO 3x3 (9 TELAS 10x8)
       // ============================================================
+      // Coordenadas [sy][sx]: sy=0..2 (Norte->Sul), sx=0..2 (Oeste->Leste)
+      // Aberturas padronizadas: Norte/Sul nas cols 4,5; Oeste/Leste nas rows 3,4
+      const DIRECTOR_WORLD = [
+        // LINHA 0 (NORTE)
+        [
+          {
+            id: "0,0", name: "RUINAS", tag: "C",
+            map: [
+              "WWWWWWWWWW",
+              "W.o..c..OW",
+              "W.b....b.W",
+              "W..P..P..W",
+              "W........W",
+              "W.b....b.W",
+              "W........W",
+              "WWWW..WWWW"
+            ],
+            spawns: [
+              { type: "skel", x: 32, y: 64 },
+              { type: "bat",  x: 112, y: 48 }
+            ]
+          },
+          {
+            id: "1,0", name: "CIDADELA", tag: "!",
+            map: [
+              "WWWWWWWWWW",
+              "W,,,,,,,,W",
+              "W,P,,,,P,W",
+              "W,,,,,,,,Q",
+              "W,,,,,,,,Q",
+              "W,P,,,,P,W",
+              "W,,,,,,,,W",
+              "WWWW,,WWWW"
+            ],
+            spawns: []
+          },
+          {
+            id: "2,0", name: "DRAGAO", tag: "D",
+            map: [
+              "**MMMMMM**",
+              "*M,,XX,,M*",
+              "*M,,XX,,M*",
+              ",,..ff..M*",
+              ",,..ff..M*",
+              "*M,,ff,,M*",
+              "*M,,,,,,M*",
+              "**MM,,MM**"
+            ],
+            spawns: []
+          }
+        ],
+        // LINHA 1 (CENTRO)
+        [
+          {
+            id: "0,1", name: "BOSQUE", tag: ".",
+            map: [
+              "TTTT..TTTT",
+              "T..b..b..T",
+              "T........T",
+              "T..R......",
+              "T....b....",
+              "T........T",
+              "T.b....b.T",
+              "TTTT..TTTT"
+            ],
+            spawns: [
+              { type: "slime", x: 36, y: 48 },
+              { type: "slime", x: 104, y: 80 },
+              { type: "bat",   x: 84, y: 36 }
+            ]
+          },
+          {
+            id: "1,1", name: "PRACA", tag: "+",
+            map: [
+              "WWWWGGWWWW",
+              "W.L....P.W",
+              "W........W",
+              "..........",
+              "..........",
+              "W.P.~~.P.W",
+              "W........W",
+              "TTTT..TTTT"
+            ],
+            spawns: [
+              { type: "slime", x: 36, y: 56 },
+              { type: "skel",  x: 112, y: 48 }
+            ]
+          },
+          {
+            id: "2,1", name: "LAGO", tag: "~",
+            map: [
+              "TTTT..TTTT",
+              "T........T",
+              "T~~~==~~~T",
+              ".........T",
+              ".........T",
+              "T~~~==~~~T",
+              "T.b....b.T",
+              "TTTT..TTTT"
+            ],
+            spawns: [
+              { type: "bat",   x: 40, y: 52 },
+              { type: "bat",   x: 112, y: 58 },
+              { type: "slime", x: 72, y: 96 }
+            ]
+          }
+        ],
+        // LINHA 2 (SUL)
+        [
+          {
+            id: "0,2", name: "CLAREIRA", tag: "E",
+            map: [
+              "TTTTbbTTTT",
+              "T........T",
+              "T..P..P..T",
+              "T...E.....",
+              "T.........",
+              "T.bb..bb.T",
+              "T........T",
+              "TTTTTTTTTT"
+            ],
+            spawns: []
+          },
+          {
+            id: "1,2", name: "VILA", tag: "V",
+            map: [
+              "TTTT..TTTT",
+              "T.S....L.T",
+              "T........T",
+              "....b....b",
+              ".........b",
+              "T..b..b..T",
+              "T........T",
+              "TTTTTTTTTT"
+            ],
+            spawns: []
+          },
+          {
+            id: "2,2", name: "GRUTA", tag: "K",
+            map: [
+              "RRRR..RRRR",
+              "R........R",
+              "R..b..b..R",
+              ".........R",
+              ".......k.R",
+              "R..R..R..R",
+              "R.b....b.R",
+              "RRRRRRRRRR"
+            ],
+            spawns: [
+              { type: "skel",  x: 84, y: 44 },
+              { type: "slime", x: 48, y: 72 },
+              { type: "slime", x: 96, y: 86 }
+            ]
+          }
+        ]
+      ];
+
+      const DIR_SOLID = new Set(["T", "W", "R", "~", "*", "M", "P", "b", "S", "L", "E", "o", "O", "c", "k", "G", "Q", "X"]);
+
+      // ============================================================
+      // 6. PERSISTÊNCIA (LOCALSTORAGE) E ESTADO DO JOGO
+      // ============================================================
+      const STORAGE_KEY = "gd2027_director_unlocked";
+      function isDirectorUnlocked() {
+        try { return localStorage.getItem(STORAGE_KEY) === "1"; } catch (_) { return false; }
+      }
+      function unlockDirector() {
+        try { localStorage.setItem(STORAGE_KEY, "1"); } catch (_) {}
+      }
+
+      const DIR_HUD_H = 16;
+      const DIR_ROWS = 8;
+
       const state = {
-        mode: "title", // "title" | "intro" | "play" | "dialog" | "d20" | "ending"
+        mode: "title", // "title"|"intro"|"play"|"dialog"|"d20"|"ending"|"dir_play"|"dir_dialog"|"dir_map"|"dir_dead"
+        titleMenuIdx: 0, // 0 = Aventura 2027, 1 = Versão do Diretor
         room: "room1",
         transition: { active: false, alpha: 0, dir: 1, onMid: null },
         player: {
@@ -1499,7 +2323,8 @@
           charTimer: 0,
           charSpeed: 0.025,
           done: false,
-          onDone: null
+          onDone: null,
+          returnMode: "play"
         },
         d20: {
           phase: "ready", // "ready" | "rolling" | "result"
@@ -1520,7 +2345,42 @@
           fireworks: [],
           fwSpawnTimer: 0,
           msgPage: 0,
-          showCard: false
+          showCard: false,
+          fromDirector: false
+        },
+        // Estado da Versão do Diretor (Zelda-like 3x3)
+        dir: {
+          sx: 1, sy: 2,
+          px: 72, py: 72, // Coordenadas no playfield (0..160, 0..128)
+          facing: "up",
+          walkTimer: 0,
+          walkFrame: 0,
+          hp: 4,
+          maxHp: 4,
+          invuln: 0,
+          knockVx: 0,
+          knockVy: 0,
+          knockTimer: 0,
+          deadTimer: 0,
+          sword: { active: false, timer: 0, dur: 0.22, cooldown: 0, dir: "up", hitSet: new Set() },
+          pan: { active: false, fromSx: 1, fromSy: 2, toSx: 1, toSy: 2, dx: 0, dy: 0, t: 0, dur: 0.34 },
+          explored: [[false,false,false],[false,false,false],[false,false,false]],
+          cutBushes: {}, // { "sx,sy": Set("tx,ty") }
+          flags: {
+            hasSword: false,
+            orb1: false,
+            orb2: false,
+            hasCrystal: false,
+            hasKey: false,
+            gateOpen: false,
+            bossDefeated: false,
+            hasSeven: false
+          },
+          enemies: [],
+          projectiles: [],
+          pickups: [],
+          boss: null,
+          sevenDrop: null
         },
         animTimer: 0
       };
@@ -1589,14 +2449,15 @@
       // ============================================================
       // 7. SISTEMA DE DIÁLOGO (TYPEWRITER 8-BIT)
       // ============================================================
-      function openDialog(pages, onDone = null) {
-        state.mode = "dialog";
+      function openDialog(pages, onDone = null, returnMode = "play") {
+        state.mode = returnMode === "dir_play" ? "dir_dialog" : "dialog";
         state.dialog.queue = Array.isArray(pages) ? pages : [pages];
         state.dialog.page = 0;
         state.dialog.shownChars = 0;
         state.dialog.charTimer = 0;
         state.dialog.done = false;
         state.dialog.onDone = onDone;
+        state.dialog.returnMode = returnMode;
       }
 
       function advanceDialog() {
@@ -1615,9 +2476,10 @@
           AudioSys.confirm();
         } else {
           const cb = state.dialog.onDone;
+          const ret = state.dialog.returnMode || "play";
           state.dialog.queue = [];
           state.dialog.onDone = null;
-          state.mode = "play";
+          state.mode = ret;
           AudioSys.confirm();
           if (cb) cb();
         }
@@ -1695,6 +2557,15 @@
           } else if (tile === "D" && !state.flags.porta1Aberta) {
             AudioSys.locked();
             openDialog("PORTA SELADA!\nTALVEZ O BRASEIRO\nABRA ESTA PASSAGEM.");
+          } else if (tile === "H") {
+            unlockDirector();
+            AudioSys.secret();
+            openDialog([
+              "UMA PAREDE RACHADA!\nHA UMA PASSAGEM\nSECRETA AQUI...",
+              "VOCE DESCOBRIU A\nVERSAO DO DIRETOR!\nPREPARE SUA ESPADA!"
+            ], () => {
+              startDirectorCut();
+            });
           }
           return;
         }
@@ -1824,6 +2695,708 @@
       }
 
       // ============================================================
+      // 8B. VERSÃO DO DIRETOR — MOTOR ZELDA (3x3, ESPADA, CHEFE)
+      // ============================================================
+      function dirScreen(sx, sy) {
+        return DIRECTOR_WORLD[sy][sx];
+      }
+
+      function dirTileAt(sx, sy, tx, ty) {
+        if (tx < 0 || tx >= COLS || ty < 0 || ty >= DIR_ROWS) return "W";
+        const scr = dirScreen(sx, sy);
+        const ch = scr.map[ty][tx];
+        if (ch === "b") {
+          const cutSet = state.dir.cutBushes[scr.id];
+          if (cutSet && cutSet.has(tx + "," + ty)) return "g"; // grama cortada
+        }
+        if (ch === "G" && state.dir.flags.gateOpen) return ",";
+        if (ch === "Q" && state.dir.flags.bossDefeated) return ",";
+        return ch;
+      }
+
+      function isDirTileSolid(sx, sy, tx, ty) {
+        const ch = dirTileAt(sx, sy, tx, ty);
+        return DIR_SOLID.has(ch);
+      }
+
+      function isDirBoxBlocked(sx, sy, x, y, w, h) {
+        const left = Math.floor(x / TILE);
+        const right = Math.floor((x + w - 0.01) / TILE);
+        const top = Math.floor(y / TILE);
+        const bottom = Math.floor((y + h - 0.01) / TILE);
+        for (let ty = top; ty <= bottom; ty++) {
+          for (let tx = left; tx <= right; tx++) {
+            if (tx < 0 || tx >= COLS || ty < 0 || ty >= DIR_ROWS) continue;
+            if (isDirTileSolid(sx, sy, tx, ty)) return true;
+          }
+        }
+        return false;
+      }
+
+      function loadDirScreen(sx, sy) {
+        const d = state.dir;
+        d.sx = sx;
+        d.sy = sy;
+        d.explored[sy][sx] = true;
+        d.enemies = [];
+        d.projectiles = [];
+        d.pickups = [];
+        d.boss = null;
+        d.sevenDrop = null;
+
+        const scr = dirScreen(sx, sy);
+        scr.spawns.forEach((sp, i) => {
+          const hp = sp.type === "skel" ? 3 : (sp.type === "slime" ? 2 : 1);
+          d.enemies.push({
+            id: scr.id + "_" + i + "_" + Math.random(),
+            type: sp.type,
+            x: sp.x, y: sp.y,
+            vx: 0, vy: 0,
+            hp, maxHp: hp,
+            timer: 0.4 + Math.random() * 0.8,
+            state: "idle",
+            flash: 0,
+            knockT: 0,
+            kvx: 0, kvy: 0
+          });
+        });
+
+        // Chefe na Cidadela (1,0)
+        if (sx === 1 && sy === 0) {
+          if (!d.flags.bossDefeated) {
+            d.boss = {
+              x: 68, y: 26,
+              w: 24, h: 24,
+              hp: 6, maxHp: 6,
+              phase: "move",
+              timer: 1.0,
+              dirX: 1, dirY: 0.4,
+              flash: 0,
+              invuln: 0
+            };
+            AudioSys.setBGM("boss");
+          } else {
+            AudioSys.setBGM("overworld");
+            if (!d.flags.hasSeven) {
+              d.sevenDrop = { x: 72, y: 56 };
+            }
+          }
+        } else {
+          AudioSys.setBGM("overworld");
+        }
+      }
+
+      function startDirectorCut() {
+        unlockDirector();
+        fadeTransition(() => {
+          powerLed.classList.remove("festive");
+          const d = state.dir;
+          d.sx = 1; d.sy = 2;
+          d.px = 72; d.py = 72;
+          d.facing = "up";
+          d.hp = 4; d.maxHp = 4;
+          d.invuln = 0;
+          d.knockTimer = 0;
+          d.sword.active = false;
+          d.sword.cooldown = 0;
+          d.pan.active = false;
+          d.explored = [[false,false,false],[false,false,false],[false,false,false]];
+          d.cutBushes = {};
+          d.flags = {
+            hasSword: false,
+            orb1: false,
+            orb2: false,
+            hasCrystal: false,
+            hasKey: false,
+            gateOpen: false,
+            bossDefeated: false,
+            hasSeven: false
+          };
+          loadDirScreen(1, 2);
+          state.mode = "dir_play";
+          openDialog([
+            "* VERSAO DO DIRETOR *\nMUNDO CONTINUO 3X3!\nSELECT ABRE O MAPA.",
+            "VA A OESTE PEGAR A\nESPADA (B: ATACAR).\nRECUPERE O DIGITO 7!"
+          ], null, "dir_play");
+        });
+      }
+
+      function getSwordBox() {
+        const d = state.dir;
+        const cx = d.px + 8;
+        const cy = d.py + 8;
+        if (d.sword.dir === "up")    return { x: cx - 7, y: d.py - 12, w: 14, h: 14 };
+        if (d.sword.dir === "down")  return { x: cx - 7, y: d.py + 14, w: 14, h: 14 };
+        if (d.sword.dir === "left")  return { x: d.px - 12, y: cy - 7, w: 14, h: 14 };
+        return { x: d.px + 14, y: cy - 7, w: 14, h: 14 };
+      }
+
+      function boxesOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+
+      function swingSword() {
+        const d = state.dir;
+        if (!d.flags.hasSword) {
+          AudioSys.blip();
+          return;
+        }
+        if (d.sword.active || d.sword.cooldown > 0 || d.pan.active) return;
+        d.sword.active = true;
+        d.sword.timer = 0;
+        d.sword.dir = d.facing;
+        d.sword.hitSet = new Set();
+        AudioSys.sword();
+      }
+
+      function hurtDirPlayer(fromX, fromY) {
+        const d = state.dir;
+        if (d.invuln > 0 || d.pan.active) return;
+        d.hp = Math.max(0, d.hp - 1);
+        d.invuln = 1.1;
+        const dx = (d.px + 8) - fromX;
+        const dy = (d.py + 8) - fromY;
+        const len = Math.hypot(dx, dy) || 1;
+        d.knockVx = (dx / len) * 105;
+        d.knockVy = (dy / len) * 105;
+        d.knockTimer = 0.16;
+        AudioSys.hurt();
+
+        if (d.hp <= 0) {
+          state.mode = "dir_dead";
+          d.deadTimer = 1.7;
+          AudioSys.setBGM("none");
+        }
+      }
+
+      function interactDirector() {
+        const d = state.dir;
+        if (d.pan.active) return;
+
+        // Checa se está perto do Dígito 7 caído na arena
+        if (d.sevenDrop) {
+          const dist = Math.hypot((d.px + 8) - (d.sevenDrop.x + 8), (d.py + 8) - (d.sevenDrop.y + 8));
+          if (dist < 20) {
+            d.sevenDrop = null;
+            d.flags.hasSeven = true;
+            AudioSys.item();
+            openDialog([
+              "VOCE OBTEVE O REAL\n[DIGITO 7]!",
+              "SIGA A LESTE ATE O\nSANTUARIO DO DRAGAO!"
+            ], null, "dir_play");
+            return true;
+          }
+        }
+
+        // Checa o tile logo à frente do jogador
+        let fx = d.px + 8;
+        let fy = d.py + 9;
+        if (d.facing === "up") fy -= 12;
+        else if (d.facing === "down") fy += 12;
+        else if (d.facing === "left") fx -= 12;
+        else fx += 12;
+
+        const tx = Math.floor(fx / TILE);
+        const ty = Math.floor(fy / TILE);
+        if (tx < 0 || tx >= COLS || ty < 0 || ty >= DIR_ROWS) return false;
+        const ch = dirTileAt(d.sx, d.sy, tx, ty);
+
+        if (ch === "S") {
+          AudioSys.confirm();
+          if (!d.flags.hasSword) {
+            openDialog([
+              "MAGO: O GUARDIAO DE\n2026 PRENDEU O 7 NA\nCIDADELA AO NORTE!",
+              "MAGO: VA A OESTE E\nPEGUE A ESPADA DO\nTEMPO NO PEDESTAL!"
+            ], null, "dir_play");
+          } else if (!d.flags.gateOpen) {
+            openDialog([
+              "MAGO: PARA ABRIR A\nCIDADELA, PEGUE O\nCRISTAL (NOROESTE)",
+              "E A CHAVE (SUDESTE).\nUSE SELECT PARA VER\nO MAPA DO REINO!"
+            ], null, "dir_play");
+          } else if (!d.flags.hasSeven) {
+            openDialog("MAGO: A CIDADELA AO\nNORTE ESTA ABERTA!\nDERROTE O GUARDIAO!", null, "dir_play");
+          } else {
+            openDialog("MAGO: VOCE TEM O 7!\nLEVE-O AO DRAGAO NO\nNORDESTE DO MAPA!", null, "dir_play");
+          }
+          return true;
+        }
+
+        if (ch === "L") {
+          AudioSys.confirm();
+          if (d.sx === 1 && d.sy === 2) {
+            openDialog([
+              "PLACA DA VILA:\nOESTE: ESPADA\nNORTE: PRACA CENTRAL",
+              "LESTE: ATALHO PARA\nGRUTA (CORTE MATOS\nCOM B: ESPADA!)"
+            ], null, "dir_play");
+          } else {
+            openDialog([
+              "PORTAO DA CIDADELA:\nEXIGE [CRISTAL] A\nNOROESTE E [CHAVE]",
+              "NA GRUTA A SUDESTE.\nLESTE LEVA AO LAGO\nE AO DRAGAO!"
+            ], null, "dir_play");
+          }
+          return true;
+        }
+
+        if (ch === "E") {
+          if (!d.flags.hasSword) {
+            d.flags.hasSword = true;
+            AudioSys.item();
+            openDialog([
+              "VOCE EMPUNHA A\n[ESPADA DO TEMPO]!",
+              "APERTE B PARA GOLPE!\nCORTE ARBUSTOS E\nDERROTE INIMIGOS!"
+            ], null, "dir_play");
+          } else {
+            AudioSys.confirm();
+            openDialog("O PEDESTAL ESTA\nVAZIO. A ESPADA\nBRILHA EM SUAS MAOS.", null, "dir_play");
+          }
+          return true;
+        }
+
+        if (ch === "c") {
+          if (!d.flags.orb1 || !d.flags.orb2) {
+            AudioSys.locked();
+            openDialog("BAU SELADO! ACERTE\nOS 2 ORBES COM A\nESPADA (BOTAO B)!", null, "dir_play");
+          } else if (!d.flags.hasCrystal) {
+            d.flags.hasCrystal = true;
+            AudioSys.item();
+            openDialog([
+              "VOCE ABRE O BAU DAS\nRUINAS ANTIGAS...",
+              "OBTEVE:\n[CRISTAL ARCANO]!"
+            ], null, "dir_play");
+          } else {
+            AudioSys.confirm();
+            openDialog("O CRISTAL ARCANO JA\nESTA COM VOCE.", null, "dir_play");
+          }
+          return true;
+        }
+
+        if (ch === "k") {
+          if (!d.flags.hasKey) {
+            d.flags.hasKey = true;
+            AudioSys.item();
+            openDialog([
+              "VOCE ABRE O BAU DA\nGRUTA ROCHOSA...",
+              "OBTEVE:\n[CHAVE DA CIDADELA]!"
+            ], null, "dir_play");
+          } else {
+            AudioSys.confirm();
+            openDialog("A CHAVE DA CIDADELA\nJA ESTA COM VOCE.", null, "dir_play");
+          }
+          return true;
+        }
+
+        if (ch === "G" && !d.flags.gateOpen) {
+          if (d.flags.hasKey && d.flags.hasCrystal) {
+            d.flags.gateOpen = true;
+            AudioSys.secret();
+            openDialog([
+              "CHAVE E CRISTAL SE\nUNEM COM UM CLARAO!",
+              "O PORTAO DA CIDADELA\nSE ABRIU AO NORTE!"
+            ], null, "dir_play");
+          } else {
+            AudioSys.locked();
+            const faltam = [];
+            if (!d.flags.hasCrystal) faltam.push("CRISTAL (NOROESTE)");
+            if (!d.flags.hasKey) faltam.push("CHAVE (SUDESTE)");
+            openDialog("PORTAO TRANCADO!\nFALTA:\n" + faltam.join("\n"), null, "dir_play");
+          }
+          return true;
+        }
+
+        if (ch === "X") {
+          if (!d.flags.hasSeven) {
+            d.hp = d.maxHp;
+            AudioSys.heart();
+            openDialog([
+              "DRAGAO: CUREI SEUS\nCORACOES, HEROI!\n(HP RESTAURADO!)",
+              "DRAGAO: DERROTE O\nGUARDIAO NA CIDADELA\nE TRAGA O DIGITO 7!"
+            ], null, "dir_play");
+          } else {
+            AudioSys.dragonRoar();
+            openDialog([
+              "DRAGAO: INCRIVEL!\nVOCE VENCEU 2026 E\nSALVOU O DIGITO 7!",
+              "DRAGAO: HORA DO VOO\nLENDARIO SOBRE A\nCIDADE DE 2027!"
+            ], () => {
+              startEndingCutscene(true);
+            }, "dir_play");
+          }
+          return true;
+        }
+
+        return false;
+      }
+
+      function tryMoveDirPlayer(dx, dy) {
+        const d = state.dir;
+        const hw = 10, hh = 9, ox = 3, oy = 6;
+        // Move X com corner nudging
+        if (dx !== 0) {
+          const nx = d.px + dx;
+          if (!isDirBoxBlocked(d.sx, d.sy, nx + ox, d.py + oy, hw, hh)) {
+            d.px = nx;
+          } else {
+            // Tenta deslizar suavemente na quina vertical
+            if (!isDirBoxBlocked(d.sx, d.sy, nx + ox, d.py + oy - 4, hw, hh)) d.py -= Math.abs(dx) * 0.85;
+            else if (!isDirBoxBlocked(d.sx, d.sy, nx + ox, d.py + oy + 4, hw, hh)) d.py += Math.abs(dx) * 0.85;
+          }
+        }
+        // Move Y com corner nudging
+        if (dy !== 0) {
+          const ny = d.py + dy;
+          if (!isDirBoxBlocked(d.sx, d.sy, d.px + ox, ny + oy, hw, hh)) {
+            d.py = ny;
+          } else {
+            if (!isDirBoxBlocked(d.sx, d.sy, d.px + ox - 4, ny + oy, hw, hh)) d.px -= Math.abs(dy) * 0.85;
+            else if (!isDirBoxBlocked(d.sx, d.sy, d.px + ox + 4, ny + oy, hw, hh)) d.px += Math.abs(dy) * 0.85;
+          }
+        }
+      }
+
+      function startScreenPan(dirX, dirY) {
+        const d = state.dir;
+        const nsx = d.sx + dirX;
+        const nsy = d.sy + dirY;
+        if (nsx < 0 || nsx > 2 || nsy < 0 || nsy > 2) return;
+        d.pan = {
+          active: true,
+          fromSx: d.sx, fromSy: d.sy,
+          toSx: nsx, toSy: nsy,
+          dx: dirX, dy: dirY,
+          t: 0, dur: 0.34
+        };
+        d.sword.active = false;
+        d.projectiles = [];
+        d.pickups = [];
+      }
+
+      function updateDirector(dt) {
+        const d = state.dir;
+
+        // Animação de câmera deslizando estilo Zelda: Link's Awakening
+        if (d.pan.active) {
+          d.pan.t += dt / d.pan.dur;
+          if (d.pan.t >= 1) {
+            d.pan.active = false;
+            const dx = d.pan.dx, dy = d.pan.dy;
+            if (dx === 1) d.px = 4;
+            else if (dx === -1) d.px = CANVAS_W - 20;
+            if (dy === 1) d.py = 4;
+            else if (dy === -1) d.py = DIR_ROWS * TILE - 20;
+            loadDirScreen(d.pan.toSx, d.pan.toSy);
+            // Se chegou pelo lado oposto sobre um arbusto de borda, abre passagem limpa
+            const landScr = dirScreen(d.sx, d.sy);
+            for (let ty = Math.max(0, Math.floor((d.py + 4) / TILE)); ty <= Math.min(DIR_ROWS - 1, Math.floor((d.py + 15) / TILE)); ty++) {
+              for (let tx = Math.max(0, Math.floor((d.px + 2) / TILE)); tx <= Math.min(COLS - 1, Math.floor((d.px + 13) / TILE)); tx++) {
+                if (dirTileAt(d.sx, d.sy, tx, ty) === "b") {
+                  if (!d.cutBushes[landScr.id]) d.cutBushes[landScr.id] = new Set();
+                  d.cutBushes[landScr.id].add(tx + "," + ty);
+                }
+              }
+            }
+          }
+          return;
+        }
+
+        if (d.invuln > 0) d.invuln = Math.max(0, d.invuln - dt);
+        if (d.sword.cooldown > 0) d.sword.cooldown = Math.max(0, d.sword.cooldown - dt);
+
+        // Movimento do jogador ou knockback
+        if (d.knockTimer > 0) {
+          d.knockTimer -= dt;
+          tryMoveDirPlayer(d.knockVx * dt, d.knockVy * dt);
+        } else if (!d.sword.active) {
+          let mx = 0, my = 0;
+          if (heldDirs.left)  { mx -= 1; d.facing = "left"; }
+          if (heldDirs.right) { mx += 1; d.facing = "right"; }
+          if (heldDirs.up)    { my -= 1; d.facing = "up"; }
+          if (heldDirs.down)  { my += 1; d.facing = "down"; }
+          if (mx !== 0 || my !== 0) {
+            const len = Math.hypot(mx, my);
+            const spd = 62;
+            tryMoveDirPlayer((mx / len) * spd * dt, (my / len) * spd * dt);
+            d.walkTimer += dt;
+            if (d.walkTimer >= 0.14) {
+              d.walkTimer = 0;
+              d.walkFrame = 1 - d.walkFrame;
+            }
+          }
+        }
+
+        // Limites da tela -> dispara transição deslizante para tela vizinha!
+        const maxPy = DIR_ROWS * TILE - 16;
+        if (d.px < -2 && d.sx > 0) { startScreenPan(-1, 0); return; }
+        if (d.px > CANVAS_W - 14 && d.sx < 2) { startScreenPan(1, 0); return; }
+        if (d.py < -2 && d.sy > 0) { startScreenPan(0, -1); return; }
+        if (d.py > maxPy + 2 && d.sy < 2) { startScreenPan(0, 1); return; }
+        // Só trava nas bordas externas do mundo 3x3 (não impede cruzar telas abertas!)
+        if (d.sx === 0 && d.px < 0) d.px = 0;
+        if (d.sx === 2 && d.px > CANVAS_W - 16) d.px = CANVAS_W - 16;
+        if (d.sy === 0 && d.py < 0) d.py = 0;
+        if (d.sy === 2 && d.py > maxPy) d.py = maxPy;
+
+        // Atualiza golpe de espada e acertos
+        if (d.sword.active) {
+          d.sword.timer += dt;
+          const sbox = getSwordBox();
+
+          // 1) Corta arbustos e aciona Orbes nas Ruínas
+          const tLeft = Math.max(0, Math.floor(sbox.x / TILE));
+          const tRight = Math.min(COLS - 1, Math.floor((sbox.x + sbox.w) / TILE));
+          const tTop = Math.max(0, Math.floor(sbox.y / TILE));
+          const tBot = Math.min(DIR_ROWS - 1, Math.floor((sbox.y + sbox.h) / TILE));
+          const scr = dirScreen(d.sx, d.sy);
+
+          for (let ty = tTop; ty <= tBot; ty++) {
+            for (let tx = tLeft; tx <= tRight; tx++) {
+              const tile = dirTileAt(d.sx, d.sy, tx, ty);
+              if (tile === "b") {
+                if (!d.cutBushes[scr.id]) d.cutBushes[scr.id] = new Set();
+                d.cutBushes[scr.id].add(tx + "," + ty);
+                AudioSys.bush();
+                if (Math.random() < 0.35) {
+                  d.pickups.push({ x: tx * TILE + 4, y: ty * TILE + 4, life: 9 });
+                }
+              } else if (tile === "o" && !d.flags.orb1) {
+                d.flags.orb1 = true;
+                AudioSys.rune(0);
+                if (d.flags.orb1 && d.flags.orb2) {
+                  AudioSys.secret();
+                  openDialog("OS 2 ORBES BRILHAM!\nO BAU DAS RUINAS\nFOI DESTRANCADO!", null, "dir_play");
+                }
+              } else if (tile === "O" && !d.flags.orb2) {
+                d.flags.orb2 = true;
+                AudioSys.rune(2);
+                if (d.flags.orb1 && d.flags.orb2) {
+                  AudioSys.secret();
+                  openDialog("OS 2 ORBES BRILHAM!\nO BAU DAS RUINAS\nFOI DESTRANCADO!", null, "dir_play");
+                }
+              }
+            }
+          }
+
+          // 2) Destroi projéteis inimigos com a espada
+          for (let i = d.projectiles.length - 1; i >= 0; i--) {
+            const pr = d.projectiles[i];
+            if (boxesOverlap(sbox, { x: pr.x - 2, y: pr.y - 2, w: 6, h: 6 })) {
+              d.projectiles.splice(i, 1);
+              AudioSys.blip();
+            }
+          }
+
+          // 3) Acerta inimigos
+          for (let i = d.enemies.length - 1; i >= 0; i--) {
+            const en = d.enemies[i];
+            if (!d.sword.hitSet.has(en.id) && boxesOverlap(sbox, { x: en.x + 2, y: en.y + 2, w: 12, h: 12 })) {
+              d.sword.hitSet.add(en.id);
+              en.hp--;
+              en.flash = 0.25;
+              const kx = (en.x + 8) - (d.px + 8);
+              const ky = (en.y + 8) - (d.py + 8);
+              const kl = Math.hypot(kx, ky) || 1;
+              en.kvx = (kx / kl) * 110;
+              en.kvy = (ky / kl) * 110;
+              en.knockT = 0.16;
+              AudioSys.hit();
+              if (en.hp <= 0) {
+                if (Math.random() < 0.4) d.pickups.push({ x: en.x + 4, y: en.y + 4, life: 9 });
+                d.enemies.splice(i, 1);
+              }
+            }
+          }
+
+          // 4) Acerta o Chefe (Guardião de 2026)
+          if (d.boss && d.boss.invuln <= 0 && !d.sword.hitSet.has("boss")) {
+            if (boxesOverlap(sbox, { x: d.boss.x + 2, y: d.boss.y + 2, w: 20, h: 20 })) {
+              d.sword.hitSet.add("boss");
+              d.boss.hp--;
+              d.boss.flash = 0.35;
+              d.boss.invuln = 0.45;
+              AudioSys.hit();
+              if (d.boss.hp <= 0) {
+                d.boss = null;
+                d.projectiles = [];
+                d.flags.bossDefeated = true;
+                d.sevenDrop = { x: 72, y: 56 };
+                AudioSys.bossDefeat();
+                AudioSys.setBGM("overworld");
+                openDialog([
+                  "O GUARDIAO DE 2026\nFOI DERROTADO!",
+                  "O LENDARIO DIGITO 7\nAPARECEU! PEGUE-O E\nSIGA PARA LESTE!"
+                ], null, "dir_play");
+              }
+            }
+          }
+
+          if (d.sword.timer >= d.sword.dur) {
+            d.sword.active = false;
+            d.sword.cooldown = 0.1;
+          }
+        }
+
+        // Atualiza inimigos comuns
+        const pBox = { x: d.px + 3, y: d.py + 5, w: 10, h: 10 };
+        d.enemies.forEach(en => {
+          if (en.flash > 0) en.flash -= dt;
+          if (en.knockT > 0) {
+            en.knockT -= dt;
+            const nx = en.x + en.kvx * dt;
+            const ny = en.y + en.kvy * dt;
+            if (!isDirBoxBlocked(d.sx, d.sy, nx + 2, en.y + 4, 12, 10)) en.x = nx;
+            if (!isDirBoxBlocked(d.sx, d.sy, en.x + 2, ny + 4, 12, 10)) en.y = ny;
+          } else {
+            en.timer -= dt;
+            if (en.type === "slime") {
+              if (en.timer <= 0) {
+                if (en.state === "idle") {
+                  en.state = "hop";
+                  en.timer = 0.55;
+                  const ang = Math.atan2(d.py - en.y, d.px - en.x) + (Math.random() - 0.5) * 0.9;
+                  en.vx = Math.cos(ang) * 30;
+                  en.vy = Math.sin(ang) * 30;
+                } else {
+                  en.state = "idle";
+                  en.timer = 0.65 + Math.random() * 0.4;
+                  en.vx = 0; en.vy = 0;
+                }
+              }
+              const nx = en.x + en.vx * dt;
+              const ny = en.y + en.vy * dt;
+              if (!isDirBoxBlocked(d.sx, d.sy, nx + 2, en.y + 4, 12, 10)) en.x = nx;
+              if (!isDirBoxBlocked(d.sx, d.sy, en.x + 2, ny + 4, 12, 10)) en.y = ny;
+            } else if (en.type === "bat") {
+              if (en.timer <= 0) {
+                en.timer = 0.8 + Math.random() * 0.6;
+                const ang = Math.atan2(d.py - en.y, d.px - en.x) + (Math.random() - 0.5) * 1.4;
+                en.vx = Math.cos(ang) * 36;
+                en.vy = Math.sin(ang) * 36;
+              }
+              en.x = Math.max(16, Math.min(CANVAS_W - 32, en.x + en.vx * dt));
+              en.y = Math.max(16, Math.min(DIR_ROWS * TILE - 32, en.y + en.vy * dt));
+            } else if (en.type === "skel") {
+              if (en.timer <= 0) {
+                if (en.state === "walk") {
+                  en.state = "shoot";
+                  en.timer = 0.5;
+                  en.vx = 0; en.vy = 0;
+                  // Dispara projétil lento rumo ao jogador
+                  const ang = Math.atan2((d.py + 8) - (en.y + 8), (d.px + 8) - (en.x + 8));
+                  d.projectiles.push({
+                    x: en.x + 8, y: en.y + 8,
+                    vx: Math.cos(ang) * 56, vy: Math.sin(ang) * 56,
+                    life: 2.6
+                  });
+                } else {
+                  en.state = "walk";
+                  en.timer = 1.1 + Math.random() * 0.5;
+                  const dirs = [[24,0],[-24,0],[0,24],[0,-24]];
+                  const pick = dirs[Math.floor(Math.random() * dirs.length)];
+                  en.vx = pick[0]; en.vy = pick[1];
+                }
+              }
+              const nx = en.x + en.vx * dt;
+              const ny = en.y + en.vy * dt;
+              if (!isDirBoxBlocked(d.sx, d.sy, nx + 2, en.y + 4, 12, 10)) en.x = nx;
+              if (!isDirBoxBlocked(d.sx, d.sy, en.x + 2, ny + 4, 12, 10)) en.y = ny;
+            }
+          }
+
+          if (boxesOverlap(pBox, { x: en.x + 3, y: en.y + 4, w: 10, h: 10 })) {
+            hurtDirPlayer(en.x + 8, en.y + 8);
+          }
+        });
+
+        // Atualiza Chefe (Guardião de 2026)
+        if (d.boss) {
+          const b = d.boss;
+          if (b.flash > 0) b.flash -= dt;
+          if (b.invuln > 0) b.invuln -= dt;
+          const enraged = b.hp <= 3;
+          const spd = enraged ? 38 : 26;
+          b.timer -= dt;
+
+          if (b.phase === "move") {
+            b.x += b.dirX * spd * dt;
+            b.y += b.dirY * spd * dt;
+            if (b.x < 18) { b.x = 18; b.dirX = Math.abs(b.dirX); }
+            if (b.x > CANVAS_W - 42) { b.x = CANVAS_W - 42; b.dirX = -Math.abs(b.dirX); }
+            if (b.y < 18) { b.y = 18; b.dirY = Math.abs(b.dirY); }
+            if (b.y > DIR_ROWS * TILE - 46) { b.y = DIR_ROWS * TILE - 46; b.dirY = -Math.abs(b.dirY); }
+            if (b.timer <= 0) {
+              b.phase = "charge";
+              b.timer = enraged ? 0.45 : 0.65;
+            }
+          } else if (b.phase === "charge") {
+            if (b.timer <= 0) {
+              // Dispara leque de 3 projéteis mágicos
+              const baseAng = Math.atan2((d.py + 8) - (b.y + 12), (d.px + 8) - (b.x + 12));
+              [-0.36, 0, 0.36].forEach(off => {
+                const ang = baseAng + off;
+                d.projectiles.push({
+                  x: b.x + 12, y: b.y + 12,
+                  vx: Math.cos(ang) * (enraged ? 66 : 54),
+                  vy: Math.sin(ang) * (enraged ? 66 : 54),
+                  life: 3.0
+                });
+              });
+              AudioSys.dragonRoar();
+              b.phase = "move";
+              b.timer = enraged ? 1.4 : 1.9;
+              const ang = Math.atan2(d.py - b.y, d.px - b.x) + (Math.random() - 0.5) * 0.8;
+              b.dirX = Math.cos(ang);
+              b.dirY = Math.sin(ang);
+            }
+          }
+
+          if (boxesOverlap(pBox, { x: b.x + 3, y: b.y + 3, w: 18, h: 18 })) {
+            hurtDirPlayer(b.x + 12, b.y + 12);
+          }
+        }
+
+        // Atualiza projéteis
+        for (let i = d.projectiles.length - 1; i >= 0; i--) {
+          const pr = d.projectiles[i];
+          pr.x += pr.vx * dt;
+          pr.y += pr.vy * dt;
+          pr.life -= dt;
+          const tx = Math.floor(pr.x / TILE);
+          const ty = Math.floor(pr.y / TILE);
+          const hitWall = pr.x < 0 || pr.x > CANVAS_W || pr.y < 0 || pr.y > DIR_ROWS * TILE ||
+            ["W","P","T","R","G","Q"].includes(dirTileAt(d.sx, d.sy, tx, ty));
+          if (pr.life <= 0 || hitWall) {
+            d.projectiles.splice(i, 1);
+            continue;
+          }
+          if (boxesOverlap(pBox, { x: pr.x - 2, y: pr.y - 2, w: 4, h: 4 })) {
+            d.projectiles.splice(i, 1);
+            hurtDirPlayer(pr.x, pr.y);
+          }
+        }
+
+        // Atualiza pickups de coração
+        for (let i = d.pickups.length - 1; i >= 0; i--) {
+          const pk = d.pickups[i];
+          pk.life -= dt;
+          if (pk.life <= 0) { d.pickups.splice(i, 1); continue; }
+          if (boxesOverlap(pBox, { x: pk.x, y: pk.y, w: 8, h: 8 })) {
+            d.hp = Math.min(d.maxHp, d.hp + 1);
+            AudioSys.heart();
+            d.pickups.splice(i, 1);
+          }
+        }
+
+        // Coleta automática do Dígito 7 ao encostar
+        if (d.sevenDrop && boxesOverlap(pBox, { x: d.sevenDrop.x + 2, y: d.sevenDrop.y + 2, w: 12, h: 12 })) {
+          d.sevenDrop = null;
+          d.flags.hasSeven = true;
+          AudioSys.item();
+          openDialog([
+            "VOCE OBTEVE O REAL\n[DIGITO 7]!",
+            "SIGA A LESTE ATE O\nSANTUARIO DO DRAGAO!"
+          ], null, "dir_play");
+        }
+      }
+
+      // ============================================================
       // 9. ANIMAÇÃO FINAL (TRANSIÇÃO PARA CORES + CIDADE + FOGOS)
       // ============================================================
       const RPG_MESSAGES = [
@@ -1831,10 +3404,20 @@
           ? ["FELIZ 2027, " + RECIPIENT + "!", "QUE O NOVO ANO RENDA", "MUITO XP E TESOUROS!"]
           : ["FELIZ 2027!", "QUE O NOVO ANO RENDA", "MUITO XP E TESOUROS!"],
         ["SAUDE NO HP MAXIMO,", "NOVAS AVENTURAS E", "ALIADOS NA PARTY!"],
-        ["QUE CADA DESAFIO DE", "2027 SEJA UM 20", "CRITICO NATURAL!"]
+        ["QUE CADA DESAFIO DE", "2027 SEJA UM 20", "CRITICO NATURAL!"],
+        ["* MODO SECRETO *", "VERSAO DO DIRETOR!", "APERTE SELECT AGORA!"]
       ];
 
-      function startEndingCutscene() {
+      const DIRECTOR_MESSAGES = [
+        RECIPIENT
+          ? ["LENDA, " + RECIPIENT + "!", "ZEROU A VERSAO DO", "DIRETOR! FELIZ 2027!"]
+          : ["MESTRE DO REINO!", "ZEROU A VERSAO DO", "DIRETOR! FELIZ 2027!"],
+        ["QUE 2027 TENHA MUITO", "XP, CORACOES CHEIOS", "E GRANDES CONQUISTAS!"],
+        ["OBRIGADO POR JOGAR", "GAME DRAGON 2027!", "QUE VENHA O NOVO ANO!"]
+      ];
+
+      function startEndingCutscene(fromDirector = false) {
+        unlockDirector();
         fadeTransition(() => {
           state.mode = "ending";
           state.ending.timer = 0;
@@ -1846,6 +3429,7 @@
           state.ending.fwSpawnTimer = 0.2;
           state.ending.msgPage = 0;
           state.ending.showCard = false;
+          state.ending.fromDirector = fromDirector;
           AudioSys.setBGM("finale");
           AudioSys.dragonRoar();
         });
@@ -1914,7 +3498,13 @@
         if (state.transition.active) return;
 
         if (state.mode === "title") {
-          if (key === "a" || key === "start") startIntro();
+          if (key === "a" || key === "start") {
+            if (isDirectorUnlocked() && state.titleMenuIdx === 1) startDirectorCut();
+            else startIntro();
+          } else if (key === "select" && isDirectorUnlocked()) {
+            state.titleMenuIdx = 1 - state.titleMenuIdx;
+            AudioSys.blip();
+          }
           return;
         }
 
@@ -1930,7 +3520,7 @@
           return;
         }
 
-        if (state.mode === "dialog") {
+        if (state.mode === "dialog" || state.mode === "dir_dialog") {
           if (key === "a" || key === "b") advanceDialog();
           return;
         }
@@ -1940,15 +3530,45 @@
           return;
         }
 
+        if (state.mode === "dir_map") {
+          if (key === "select" || key === "b" || key === "a" || key === "start") {
+            state.mode = "dir_play";
+            AudioSys.blip();
+          }
+          return;
+        }
+
+        if (state.mode === "dir_play") {
+          if (key === "b") swingSword();
+          else if (key === "a") {
+            if (!interactDirector()) swingSword();
+          } else if (key === "select") {
+            state.mode = "dir_map";
+            AudioSys.confirm();
+          } else if (key === "start") {
+            AudioSys.confirm();
+            openDialog([
+              "VERSAO DO DIRETOR:\nB: ESPADA  A: ACAO\nSELECT: MAPA 3X3",
+              "PEGUE CRISTAL E\nCHAVE, VENCA 2026 E\nLEVE O 7 AO DRAGAO!"
+            ], null, "dir_play");
+          }
+          return;
+        }
+
         if (state.mode === "ending") {
           if (state.ending.showCard) {
+            const msgs = state.ending.fromDirector ? DIRECTOR_MESSAGES : RPG_MESSAGES;
             if (key === "a" || key === "b") {
-              state.ending.msgPage = (state.ending.msgPage + 1) % RPG_MESSAGES.length;
+              state.ending.msgPage = (state.ending.msgPage + 1) % msgs.length;
               AudioSys.confirm();
+            } else if (key === "select" && !state.ending.fromDirector) {
+              AudioSys.secret();
+              startDirectorCut();
             } else if (key === "start") {
               fadeTransition(() => {
                 powerLed.classList.remove("festive");
                 state.mode = "title";
+                if (isDirectorUnlocked()) state.titleMenuIdx = 1;
                 AudioSys.setBGM("none");
               });
             }
@@ -1958,13 +3578,24 @@
           return;
         }
 
-        // Modo "play"
+        // Modo "play" (principal 3 salas)
         if (key === "a") interact();
         else if (key === "select") showInventory();
         else if (key === "start") {
           AudioSys.confirm();
           openDialog("GAME DRAGON 2027\nOBJETIVO: LEVE O 7\nATE O DRAGAO!");
         }
+      }
+
+      function handleDirPress(dir) {
+        if (state.mode === "title" && isDirectorUnlocked()) {
+          if (dir === "up" || dir === "down") {
+            state.titleMenuIdx = 1 - state.titleMenuIdx;
+            AudioSys.blip();
+          }
+          return;
+        }
+        tryMove(dir);
       }
 
       window.addEventListener("keydown", e => {
@@ -1974,12 +3605,12 @@
         }
         AudioSys.init();
 
-        if (k === "arrowup" || k === "w")    { heldDirs.up = true; tryMove("up"); }
-        else if (k === "arrowdown" || k === "s")  { heldDirs.down = true; tryMove("down"); }
-        else if (k === "arrowleft" || k === "a")  { heldDirs.left = true; tryMove("left"); }
-        else if (k === "arrowright" || k === "d") { heldDirs.right = true; tryMove("right"); }
+        if (k === "arrowup" || k === "w")         { heldDirs.up = true; handleDirPress("up"); }
+        else if (k === "arrowdown" || k === "s")  { heldDirs.down = true; handleDirPress("down"); }
+        else if (k === "arrowleft" || k === "a")  { heldDirs.left = true; handleDirPress("left"); }
+        else if (k === "arrowright" || k === "d") { heldDirs.right = true; handleDirPress("right"); }
         else if (k === "z" || k === " " || k === "enter") handleAction("a");
-        else if (k === "x" || k === "escape") handleAction("b");
+        else if (k === "x" || k === "j" || k === "escape") handleAction("b");
         else if (k === "i" || k === "tab") handleAction("select");
         else if (k === "r") handleAction("start");
       });
@@ -2002,7 +3633,7 @@
           AudioSys.init();
           if (isDir) {
             heldDirs[key] = true;
-            tryMove(key);
+            handleDirPress(key);
           } else {
             handleAction(key);
           }
@@ -2027,6 +3658,31 @@
       ["touchstart", "touchend", "pointerup", "click"].forEach(evt => {
         window.addEventListener(evt, () => AudioSys.init(), { capture: true, passive: true });
       });
+
+      // Easter egg secreto: tocar 7 vezes no LED da bateria desbloqueia a Versão do Diretor!
+      let ledClicks = 0;
+      const batteryEl = document.querySelector(".battery-indicator");
+      if (batteryEl) {
+        batteryEl.style.cursor = "pointer";
+        batteryEl.addEventListener("click", () => {
+          AudioSys.init();
+          ledClicks++;
+          if (ledClicks >= 7) {
+            ledClicks = 0;
+            unlockDirector();
+            state.titleMenuIdx = 1;
+            powerLed.classList.add("festive");
+            AudioSys.secret();
+            if (state.mode === "title") {
+              setTimeout(() => powerLed.classList.remove("festive"), 900);
+            } else if (state.mode === "play") {
+              openDialog("SEGREDO DO LED!\nVERSAO DO DIRETOR\nLIBERADA NO TITULO!");
+            }
+          } else {
+            AudioSys.blip();
+          }
+        });
+      }
 
       // ============================================================
       // 12. UPDATE LOOP
@@ -2074,7 +3730,7 @@
             else if (heldDirs.left) tryMove("left");
             else if (heldDirs.right) tryMove("right");
           }
-        } else if (state.mode === "dialog") {
+        } else if (state.mode === "dialog" || state.mode === "dir_dialog") {
           const text = state.dialog.queue[state.dialog.page] || "";
           if (!state.dialog.done) {
             state.dialog.charTimer += dt;
@@ -2085,6 +3741,20 @@
               if (ch && ch !== " " && ch !== "\n") AudioSys.blip();
               if (state.dialog.shownChars >= text.length) state.dialog.done = true;
             }
+          }
+        } else if (state.mode === "dir_play") {
+          if (!state.transition.active) updateDirector(dt);
+        } else if (state.mode === "dir_dead") {
+          state.dir.deadTimer -= dt;
+          if (state.dir.deadTimer <= 0) {
+            // Renasce na Vila mantendo todos os itens e o mapa aberto!
+            const d = state.dir;
+            d.hp = d.maxHp;
+            d.invuln = 1.2;
+            d.px = 72; d.py = 72;
+            d.facing = "up";
+            loadDirScreen(1, 2);
+            state.mode = "dir_play";
           }
         } else if (state.mode === "d20") {
           if (state.d20.phase === "rolling") {
@@ -2188,21 +3858,30 @@
         const dFrame = Math.floor(state.animTimer * 2.5) % 2;
         ctx.drawImage(dFrame ? SPRITES.dragon_idle_1 : SPRITES.dragon_idle_0, 64, 14);
 
-        // Pequeno brilho "7" ao lado
         if (Math.floor(state.animTimer * 3) % 2 === 0) {
           drawPixelText("*", 52, 22, PALETTE["2"]);
           drawPixelText("*", 104, 22, PALETTE["2"]);
         }
 
-        drawPixelText("GAME DRAGON", CANVAS_W / 2, 46, PALETTE["3"], 2, "center");
-        drawPixelText("2027", CANVAS_W / 2, 66, PALETTE["2"], 2, "center");
+        drawPixelText("GAME DRAGON", CANVAS_W / 2, 44, PALETTE["3"], 2, "center");
+        drawPixelText("2027", CANVAS_W / 2, 63, PALETTE["2"], 2, "center");
 
-        drawPixelText("A LENDA DO ANO NOVO", CANVAS_W / 2, 88, PALETTE["3"], 1, "center");
-
-        if (Math.floor(state.animTimer * 2.2) % 2 === 0) {
-          drawPixelText("APERTE A OU START", CANVAS_W / 2, 112, PALETTE["3"], 1, "center");
+        if (isDirectorUnlocked()) {
+          // Menu explícito com 2 modos quando desbloqueado (salvo no localStorage)
+          const blink = Math.floor(state.animTimer * 3) % 2 === 0;
+          const c0 = state.titleMenuIdx === 0 ? PALETTE["3"] : PALETTE["2"];
+          const c1 = state.titleMenuIdx === 1 ? PALETTE["3"] : PALETTE["2"];
+          drawPixelText((state.titleMenuIdx === 0 && blink ? "> " : "  ") + "AVENTURA 2027", 26, 88, c0, 1, "left");
+          drawPixelText((state.titleMenuIdx === 1 && blink ? "> " : "  ") + "VERSAO DIRETOR", 26, 102, c1, 1, "left");
+          ctx.drawImage(SPRITES.icon_sword, 128, 101);
+          drawPixelText("A/START: INICIAR", CANVAS_W / 2, 124, PALETTE["2"], 1, "center");
+        } else {
+          drawPixelText("A LENDA DO ANO NOVO", CANVAS_W / 2, 88, PALETTE["3"], 1, "center");
+          if (Math.floor(state.animTimer * 2.2) % 2 === 0) {
+            drawPixelText("APERTE A OU START", CANVAS_W / 2, 112, PALETTE["3"], 1, "center");
+          }
+          drawPixelText("3 SALAS - D&D 8-BIT", CANVAS_W / 2, 127, PALETTE["2"], 1, "center");
         }
-        drawPixelText("3 SALAS - D&D 8-BIT", CANVAS_W / 2, 127, PALETTE["2"], 1, "center");
       }
 
       // --- ANIMAÇÃO INICIAL (INTRO) ---
@@ -2277,6 +3956,7 @@
 
             // Objetos
             if (ch === "W") ctx.drawImage(SPRITES.wall, px, py);
+            else if (ch === "H") ctx.drawImage(SPRITES.wall_cracked, px, py);
             else if (ch === "M") ctx.drawImage(SPRITES.battlement, px, py);
             else if (ch === "T") ctx.drawImage(anim2 ? SPRITES.torch_1 : SPRITES.torch_0, px, py);
             else if (ch === "P") ctx.drawImage(SPRITES.pillar, px, py);
@@ -2378,6 +4058,223 @@
             drawPixelText("APERTE A", CANVAS_W / 2, 106, PALETTE["2"], 1, "center");
           }
         }
+      }
+
+      // --- RENDERIZAÇÃO DA VERSÃO DO DIRETOR (ZELDA 3x3) ---
+      function drawDirScreen(sx, sy, ox, oy) {
+        const anim2 = Math.floor(state.animTimer * 4) % 2;
+        for (let ty = 0; ty < DIR_ROWS; ty++) {
+          for (let tx = 0; tx < COLS; tx++) {
+            const px = Math.round(ox + tx * TILE);
+            const py = Math.round(oy + DIR_HUD_H + ty * TILE);
+            const ch = dirTileAt(sx, sy, tx, ty);
+
+            if (ch === "*") {
+              ctx.drawImage(anim2 ? SPRITES.star_sky_1 : SPRITES.star_sky_0, px, py);
+              continue;
+            }
+            if (ch === "~") {
+              ctx.drawImage(anim2 ? SPRITES.water_1 : SPRITES.water_0, px, py);
+              continue;
+            }
+
+            // Piso base
+            if (ch === "f") ctx.drawImage(SPRITES.carpet, px, py);
+            else if (ch === ",") ctx.drawImage(SPRITES.floor, px, py);
+            else if (ch === "=") ctx.drawImage(SPRITES.bridge, px, py);
+            else if (ch === "g") ctx.drawImage(SPRITES.grass_cut, px, py);
+            else if (sy === 0 && (sx === 0 || sx === 1)) ctx.drawImage(SPRITES.floor, px, py);
+            else ctx.drawImage(SPRITES.grass, px, py);
+
+            // Objetos sobre o piso
+            if (ch === "T") ctx.drawImage(SPRITES.tree, px, py);
+            else if (ch === "W") ctx.drawImage(SPRITES.wall, px, py);
+            else if (ch === "R") ctx.drawImage(SPRITES.rock, px, py);
+            else if (ch === "M") ctx.drawImage(SPRITES.battlement, px, py);
+            else if (ch === "P") ctx.drawImage(SPRITES.pillar, px, py);
+            else if (ch === "b") ctx.drawImage(SPRITES.bush, px, py);
+            else if (ch === "S") ctx.drawImage(SPRITES.sage, px, py);
+            else if (ch === "L") ctx.drawImage(SPRITES.tablet, px, py);
+            else if (ch === "G") ctx.drawImage(SPRITES.gate_locked, px, py);
+            else if (ch === "Q") ctx.drawImage(anim2 ? SPRITES.barrier_1 : SPRITES.barrier_0, px, py);
+            else if (ch === "E") {
+              ctx.drawImage(state.dir.flags.hasSword ? SPRITES.pedestal_empty : SPRITES.pedestal_sword, px, py);
+            } else if (ch === "o") {
+              ctx.drawImage(state.dir.flags.orb1 ? SPRITES.orb_on : SPRITES.orb_off, px, py);
+            } else if (ch === "O") {
+              ctx.drawImage(state.dir.flags.orb2 ? SPRITES.orb_on : SPRITES.orb_off, px, py);
+            } else if (ch === "c") {
+              ctx.drawImage(state.dir.flags.hasCrystal ? SPRITES.chest_open : SPRITES.chest_closed, px, py);
+            } else if (ch === "k") {
+              ctx.drawImage(state.dir.flags.hasKey ? SPRITES.chest_open : SPRITES.chest_closed, px, py);
+            }
+          }
+        }
+
+        // Dragão Guardião no Santuário (2,0)
+        if (sx === 2 && sy === 0) {
+          const dFrame = Math.floor(state.animTimer * 2.4) % 2;
+          ctx.drawImage(
+            dFrame ? SPRITES.dragon_idle_1 : SPRITES.dragon_idle_0,
+            Math.round(ox + 4 * TILE),
+            Math.round(oy + DIR_HUD_H + 1 * TILE + 2)
+          );
+        }
+      }
+
+      function drawDirHUD() {
+        const d = state.dir;
+        ctx.fillStyle = PALETTE["3"];
+        ctx.fillRect(0, 0, CANVAS_W, DIR_HUD_H);
+        ctx.fillStyle = PALETTE["2"];
+        ctx.fillRect(0, DIR_HUD_H - 1, CANVAS_W, 1);
+
+        // Corações de vida (4 corações à esquerda)
+        for (let i = 0; i < d.maxHp; i++) {
+          ctx.drawImage(i < d.hp ? SPRITES.heart_full : SPRITES.heart_empty, 3 + i * 9, 4);
+        }
+
+        // Ícones de itens coletados
+        let ix = 46;
+        if (d.flags.hasSword)   { ctx.drawImage(SPRITES.icon_sword, ix, 4); ix += 10; }
+        if (d.flags.hasCrystal) { ctx.drawImage(SPRITES.icon_crystal, ix, 4); ix += 10; }
+        if (d.flags.hasKey)     { ctx.drawImage(SPRITES.icon_key, ix, 4); ix += 10; }
+        if (d.flags.hasSeven)   { drawPixelText("[7]", ix, 4, PALETTE["0"], 1, "left"); }
+
+        // Nome da região à direita
+        const name = dirScreen(d.sx, d.sy).name;
+        drawPixelText(name, CANVAS_W - 3, 4, PALETTE["0"], 1, "right");
+      }
+
+      function drawDirectorMode() {
+        const d = state.dir;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, DIR_HUD_H, CANVAS_W, CANVAS_H - DIR_HUD_H);
+        ctx.clip();
+
+        if (d.pan.active) {
+          const t = Math.min(1, d.pan.t);
+          const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+          const spanX = CANVAS_W;
+          const spanY = DIR_ROWS * TILE;
+          const ox = -d.pan.dx * spanX * ease;
+          const oy = -d.pan.dy * spanY * ease;
+          drawDirScreen(d.pan.fromSx, d.pan.fromSy, ox, oy);
+          drawDirScreen(d.pan.toSx, d.pan.toSy, ox + d.pan.dx * spanX, oy + d.pan.dy * spanY);
+        } else {
+          drawDirScreen(d.sx, d.sy, 0, 0);
+
+          // Pickups de coração
+          const bob = Math.floor(state.animTimer * 4) % 2;
+          d.pickups.forEach(pk => {
+            if (pk.life > 2 || Math.floor(state.animTimer * 10) % 2 === 0) {
+              ctx.drawImage(SPRITES.heart_drop, Math.round(pk.x), Math.round(DIR_HUD_H + pk.y - bob));
+            }
+          });
+
+          // Dígito 7 caído após vencer o Chefe
+          if (d.sevenDrop) {
+            ctx.drawImage(SPRITES.item_7, Math.round(d.sevenDrop.x), Math.round(DIR_HUD_H + d.sevenDrop.y - bob * 2));
+          }
+
+          // Inimigos
+          const ef = Math.floor(state.animTimer * 5) % 2;
+          d.enemies.forEach(en => {
+            if (en.flash > 0 && Math.floor(state.animTimer * 24) % 2 === 0) return;
+            const spr = SPRITES[en.type + "_" + ef];
+            ctx.drawImage(spr, Math.round(en.x), Math.round(DIR_HUD_H + en.y));
+          });
+
+          // Chefe (Guardião de 2026)
+          if (d.boss) {
+            const b = d.boss;
+            const blink = (b.flash > 0 || b.phase === "charge") && Math.floor(state.animTimer * 18) % 2 === 0;
+            if (!blink) {
+              const bSpr = Math.floor(state.animTimer * 4) % 2 ? SPRITES.boss_1 : SPRITES.boss_0;
+              ctx.drawImage(bSpr, Math.round(b.x), Math.round(DIR_HUD_H + b.y));
+            }
+            // Barra de HP do chefe no rodapé
+            ctx.fillStyle = PALETTE["3"];
+            ctx.fillRect(28, CANVAS_H - 12, 104, 9);
+            ctx.fillStyle = PALETTE["0"];
+            ctx.fillRect(30, CANVAS_H - 10, 100, 5);
+            ctx.fillStyle = PALETTE["2"];
+            ctx.fillRect(30, CANVAS_H - 10, Math.round((b.hp / b.maxHp) * 100), 5);
+          }
+
+          // Jogador
+          const pBlink = d.invuln > 0 && Math.floor(state.animTimer * 20) % 2 === 0;
+          if (!pBlink) {
+            const pKey = "player_" + d.facing + "_" + d.walkFrame;
+            ctx.drawImage(SPRITES[pKey], Math.round(d.px), Math.round(DIR_HUD_H + d.py));
+          }
+
+          // Golpe da Espada do Tempo
+          if (d.sword.active) {
+            const sbox = getSwordBox();
+            const sSpr = SPRITES["sword_" + d.sword.dir];
+            ctx.drawImage(sSpr, Math.round(sbox.x - 1), Math.round(DIR_HUD_H + sbox.y - 1));
+          }
+
+          // Projéteis inimigos
+          d.projectiles.forEach(pr => {
+            ctx.fillStyle = PALETTE["3"];
+            ctx.fillRect(Math.round(pr.x - 2), Math.round(DIR_HUD_H + pr.y - 2), 5, 5);
+            ctx.fillStyle = PALETTE["0"];
+            ctx.fillRect(Math.round(pr.x - 1), Math.round(DIR_HUD_H + pr.y - 1), 3, 3);
+          });
+        }
+
+        ctx.restore();
+        drawDirHUD();
+      }
+
+      function drawDirMapOverlay() {
+        const d = state.dir;
+        drawRetroBox(12, 18, CANVAS_W - 24, 114);
+        drawPixelText("MAPA DO REINO (3X3)", CANVAS_W / 2, 24, PALETTE["3"], 1, "center");
+
+        const cellW = 24, cellH = 18;
+        const startX = 44, startY = 36;
+        for (let sy = 0; sy < 3; sy++) {
+          for (let sx = 0; sx < 3; sx++) {
+            const cx = startX + sx * (cellW + 2);
+            const cy = startY + sy * (cellH + 2);
+            const seen = d.explored[sy][sx];
+            const isCur = d.sx === sx && d.sy === sy;
+
+            ctx.fillStyle = PALETTE["3"];
+            ctx.fillRect(cx, cy, cellW, cellH);
+            ctx.fillStyle = seen ? (isCur ? PALETTE["1"] : PALETTE["0"]) : PALETTE["2"];
+            ctx.fillRect(cx + 1, cy + 1, cellW - 2, cellH - 2);
+
+            if (isCur && Math.floor(state.animTimer * 4) % 2 === 0) {
+              ctx.fillStyle = PALETTE["3"];
+              ctx.fillRect(cx + 9, cy + 6, 6, 6);
+            } else if (seen) {
+              drawPixelText(dirScreen(sx, sy).tag, cx + 9, cy + 5, PALETTE["3"], 1, "left");
+            } else {
+              drawPixelText("?", cx + 9, cy + 5, PALETTE["0"], 1, "left");
+            }
+          }
+        }
+
+        // Resumo de itens coletados
+        const inv = [
+          d.flags.hasSword ? "ESP" : "---",
+          d.flags.hasCrystal ? "CRI" : "---",
+          d.flags.hasKey ? "CHV" : "---",
+          d.flags.hasSeven ? "[7]" : "---"
+        ].join(" ");
+        drawPixelText(inv, CANVAS_W / 2, 100, PALETTE["3"], 1, "center");
+        drawPixelText("B:ESPADA  SELECT:SAIR", CANVAS_W / 2, 114, PALETTE["2"], 1, "center");
+      }
+
+      function drawDirDeadOverlay() {
+        drawRetroBox(16, 48, CANVAS_W - 32, 48);
+        drawPixelText("VOCE CAIU!", CANVAS_W / 2, 58, PALETTE["3"], 1, "center");
+        drawPixelText("RENASCENDO NA VILA...", CANVAS_W / 2, 74, PALETTE["2"], 1, "center");
       }
 
       // --- CENA FINAL: CIDADE ILUMINADA + TRANSIÇÃO DE CORES + DRAGÃO + FOGOS ---
@@ -2500,13 +4397,19 @@
           const cardText = "#f4f4f8";
           drawRetroBox(6, 70, CANVAS_W - 12, 68, cardBg, cardBorder);
 
-          const lines = RPG_MESSAGES[e.msgPage];
+          const msgs = e.fromDirector ? DIRECTOR_MESSAGES : RPG_MESSAGES;
+          const lines = msgs[e.msgPage] || msgs[0];
           lines.forEach((ln, idx) => {
-            drawPixelText(ln, CANVAS_W / 2, 79 + idx * 12, idx === 0 && e.msgPage === 0 ? "#ffec27" : cardText, 1, "center");
+            const hl = (idx === 0 && (e.msgPage === 0 || (!e.fromDirector && e.msgPage === 3)));
+            drawPixelText(ln, CANVAS_W / 2, 79 + idx * 12, hl ? "#ffec27" : cardText, 1, "center");
           });
 
-          const pageInd = (e.msgPage + 1) + "/" + RPG_MESSAGES.length;
-          drawPixelText("A:PROX (" + pageInd + ") START:FIM", CANVAS_W / 2, 123, "#29adff", 1, "center");
+          const pageInd = (e.msgPage + 1) + "/" + msgs.length;
+          if (!e.fromDirector) {
+            drawPixelText("A:" + pageInd + " SELECT:DIRETOR", CANVAS_W / 2, 123, "#29adff", 1, "center");
+          } else {
+            drawPixelText("A:PROX (" + pageInd + ") START:FIM", CANVAS_W / 2, 123, "#29adff", 1, "center");
+          }
         }
       }
 
@@ -2520,6 +4423,11 @@
           drawIntroScreen();
         } else if (state.mode === "ending") {
           drawEndingScreen();
+        } else if (state.mode === "dir_play" || state.mode === "dir_dialog" || state.mode === "dir_map" || state.mode === "dir_dead") {
+          drawDirectorMode();
+          if (state.mode === "dir_dialog") drawDialogBox();
+          if (state.mode === "dir_map") drawDirMapOverlay();
+          if (state.mode === "dir_dead") drawDirDeadOverlay();
         } else {
           drawMap();
           drawPlayer();
