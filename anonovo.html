@@ -4,28 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#11131a" />
-  <meta name="description" content="Uma mini aventura estilo Game Boy para ajudar o Dragão a trazer 2027!" />
+  <meta name="description" content="Uma mini aventura retrô 8-bit para ajudar o Dragão a trazer 2027!" />
 
   <!-- Preview do link para WhatsApp, Telegram, Discord e redes sociais -->
   <meta property="og:type" content="website" />
   <meta property="og:locale" content="pt_BR" />
-  <meta property="og:site_name" content="DRAGON BOY 2027" />
-  <meta property="og:title" content="DRAGON BOY 2027 — Cartão Interativo de Ano Novo" />
+  <meta property="og:site_name" content="GAME DRAGON 2027" />
+  <meta property="og:title" content="GAME DRAGON 2027 — Cartão Interativo de Ano Novo" />
   <meta property="og:description" content="Explore a masmorra, role um D20, recupere o Dígito 7 e ajude o Dragão a trazer 2027!" />
   <meta property="og:url" content="https://cassianobm.github.io/pages/anonovo.html" />
   <meta property="og:image" content="https://cassianobm.github.io/pages/anonovo-preview.png" />
   <meta property="og:image:type" content="image/png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Dragon Boy 2027 - Jogo 8-bit de Ano Novo com dragão voando sobre cidade iluminada" />
+  <meta property="og:image:alt" content="Game Dragon 2027 - Jogo 8-bit de Ano Novo com dragão voando sobre cidade iluminada" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="DRAGON BOY 2027 — Cartão Interativo de Ano Novo" />
+  <meta name="twitter:title" content="GAME DRAGON 2027 — Cartão Interativo de Ano Novo" />
   <meta name="twitter:description" content="Explore a masmorra, role um D20, recupere o Dígito 7 e ajude o Dragão a trazer 2027!" />
   <meta name="twitter:image" content="https://cassianobm.github.io/pages/anonovo-preview.png" />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23090d24'/%3E%3Crect x='1' y='1' width='14' height='14' rx='2' fill='none' stroke='%23ffec27' stroke-width='1'/%3E%3Cpath d='M4 4h8v2l-4 6H6l3.5-6H4z' fill='%23ffec27'/%3E%3C/svg%3E" />
-  <title>DRAGON BOY 2027 — Aventura de Ano Novo</title>
+  <title>GAME DRAGON 2027 — Aventura de Ano Novo</title>
   <style>
     :root {
       --gb-shell: #c8c8c0;
@@ -386,7 +386,7 @@
   </style>
 </head>
 <body>
-  <main class="console" aria-label="Console portátil Dragon Boy 2027">
+  <main class="console" aria-label="Console portátil Game Dragon 2027">
     <div class="top-bar">
       <div class="brand">EDITION 2027</div>
       <button id="soundToggleBtn" class="sound-toggle" type="button" aria-pressed="true">SOM: ON</button>
@@ -408,7 +408,7 @@
       </div>
     </div>
 
-    <div class="console-label">DRAGON BOY <span>2027</span></div>
+    <div class="console-label">GAME DRAGON <span>2027</span></div>
 
     <section class="controls" aria-label="Controles do jogo">
       <div class="dpad" role="group" aria-label="Direcional">
@@ -1963,7 +1963,7 @@
         else if (key === "select") showInventory();
         else if (key === "start") {
           AudioSys.confirm();
-          openDialog("DRAGON BOY 2027\nOBJETIVO: LEVE O 7\nATE O DRAGAO!");
+          openDialog("GAME DRAGON 2027\nOBJETIVO: LEVE O 7\nATE O DRAGAO!");
         }
       }
 
@@ -2194,7 +2194,7 @@
           drawPixelText("*", 104, 22, PALETTE["2"]);
         }
 
-        drawPixelText("DRAGON BOY", CANVAS_W / 2, 46, PALETTE["3"], 2, "center");
+        drawPixelText("GAME DRAGON", CANVAS_W / 2, 46, PALETTE["3"], 2, "center");
         drawPixelText("2027", CANVAS_W / 2, 66, PALETTE["2"], 2, "center");
 
         drawPixelText("A LENDA DO ANO NOVO", CANVAS_W / 2, 88, PALETTE["3"], 1, "center");
